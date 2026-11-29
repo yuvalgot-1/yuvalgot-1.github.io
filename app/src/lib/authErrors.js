@@ -14,7 +14,7 @@ export function describeAuthError(error, fallback = 'משהו השתבש. נסו
     return 'נשלחו יותר מדי בקשות. חכו כמה דקות ונסו שוב.';
   }
   if (code === 'weak_password' || message.includes('password should be') || message.includes('weak')) {
-    return 'הסיסמה חלשה מדי. נסו לפחות 6 תווים.';
+    return 'הסיסמה חלשה מדי. נסו לפחות 8 תווים.';
   }
   if (code === 'same_password' || message.includes('different from the old')) {
     return 'בחרו סיסמה שונה מהקודמת.';

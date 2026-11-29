@@ -157,14 +157,14 @@ export default function AccountScreen({ session, isCreator, creatorMode, onSignO
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} dir="ltr" autoComplete="username" required />
           </label>
           <label className="field">
-            <span className="field__label">{tab === 'signup' ? 'סיסמה (לפחות 6 תווים)' : 'סיסמה'}</span>
+            <span className="field__label">{tab === 'signup' ? 'סיסמה (לפחות 8 תווים)' : 'סיסמה'}</span>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               dir="ltr"
               autoComplete={tab === 'signup' ? 'new-password' : 'current-password'}
-              minLength={tab === 'signup' ? 6 : undefined}
+              minLength={tab === 'signup' ? 8 : undefined}
               required
             />
           </label>

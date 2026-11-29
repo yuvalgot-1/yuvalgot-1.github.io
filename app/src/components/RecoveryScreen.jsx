@@ -13,8 +13,8 @@ export default function RecoveryScreen({ onDone, onCancel }) {
   async function handleSubmit(e) {
     e.preventDefault();
     if (loading) return;
-    if (password.length < 6) {
-      setError('הסיסמה חלשה מדי. נסו לפחות 6 תווים.');
+    if (password.length < 8) {
+      setError('הסיסמה חלשה מדי. נסו לפחות 8 תווים.');
       return;
     }
     if (password !== repeat) {
@@ -37,7 +37,7 @@ export default function RecoveryScreen({ onDone, onCancel }) {
 
       <form className="builder-card" onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <label className="field">
-          <span className="field__label">סיסמה חדשה (לפחות 6 תווים)</span>
+          <span className="field__label">סיסמה חדשה (לפחות 8 תווים)</span>
           <input
             type="password"
             value={password}
