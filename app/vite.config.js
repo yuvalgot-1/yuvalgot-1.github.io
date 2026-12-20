@@ -34,6 +34,21 @@ export default defineConfig(({ mode }) => {
           injectTo: 'head-prepend',
         }],
       },
+      {
+        // Supabase is far away (Mumbai): opening the connection (DNS, TCP, TLS) takes several
+        // round trips. Starting it while the JavaScript downloads takes that off the wait for routes.
+        name: 'preconnect-supabase',
+        transformIndexHtml: () => (env.VITE_SUPABASE_URL ? [{
+          tag: 'link',
+          attrs: { rel: 'preconnect', href: new URL(env.VITE_SUPABASE_URL).origin, crossorigin: '' },
+          injectTo: 'head',
+        }, {
+          // photos are plain image requests (no CORS), which use a separate connection
+          tag: 'link',
+          attrs: { rel: 'preconnect', href: new URL(env.VITE_SUPABASE_URL).origin },
+          injectTo: 'head',
+        }] : []),
+      },
     ],
     build: {
       rollupOptions: {

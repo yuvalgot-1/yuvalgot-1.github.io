@@ -6,9 +6,13 @@ import { resizeImage } from '../utils/resizeImage.js';
 // changed; the copy sits next to it under the same name with this prefix.
 export const BUCKET = 'route-images';
 const THUMB_PREFIX = 'thumb-';
-// A feed card is ~400 points wide, and phones draw 2-3 pixels per point.
-const THUMB_SIDE = 1100;
-const THUMB_QUALITY = 0.75;
+// A feed card is ~400 points wide. 800px keeps it sharp on phones while the copy
+// stays around 100-150KB, which matters on a weak connection.
+const THUMB_SIDE = 800;
+const THUMB_QUALITY = 0.7;
+// Copies made before the size above (1100px) were ~286KB on average. A copy this
+// heavy is made again, so the existing photos get the lighter copies too.
+export const THUMB_REDO_ABOVE_BYTES = 180 * 1024;
 
 const bucket = () => supabase.storage.from(BUCKET);
 
@@ -47,11 +51,19 @@ export async function moveImage(from, to) {
   return result;
 }
 
-// Photos uploaded before the copies existed: make the missing copies once.
+// Photos uploaded before the copies existed, or whose copy is from the older,
+// heavier size: make those copies (again) once. Takes names, or { name, size }.
 // Draft photos are skipped, they get theirs when they move into a route.
-export function photosMissingThumbs(names) {
-  const have = new Set(names.filter((n) => n.startsWith(THUMB_PREFIX)));
-  return names.filter((n) => !n.startsWith(THUMB_PREFIX) && !n.startsWith('draft-') && !have.has(thumbPathFor(n)));
+export function photosMissingThumbs(files) {
+  const list = files.map((f) => (typeof f === 'string' ? { name: f } : f));
+  const thumbSize = new Map(list.filter((f) => f.name.startsWith(THUMB_PREFIX)).map((f) => [f.name, f.size]));
+  return list
+    .filter(({ name }) => !name.startsWith(THUMB_PREFIX) && !name.startsWith('draft-'))
+    .filter(({ name }) => {
+      const path = thumbPathFor(name);
+      return !thumbSize.has(path) || thumbSize.get(path) > THUMB_REDO_ABOVE_BYTES;
+    })
+    .map(({ name }) => name);
 }
 
 async function listAll() {
@@ -59,7 +71,7 @@ async function listAll() {
   for (let offset = 0; ; offset += 1000) {
     const { data, error } = await bucket().list('', { limit: 1000, offset });
     if (error) throw error;
-    names.push(...data.filter((f) => f.id).map((f) => f.name));
+    names.push(...data.filter((f) => f.id).map((f) => ({ name: f.name, size: f.metadata?.size })));
     if (data.length < 1000) return names;
   }
 }

@@ -8,7 +8,7 @@ const fakeBucket = {
   remove: vi.fn(async () => ({ error: null })),
 };
 vi.mock('../src/lib/supabase.js', () => ({ supabase: { storage: { from: () => fakeBucket } } }));
-const { photosMissingThumbs, thumbPathFor, createMissingThumbs } = await import('../src/lib/imagesApi.js');
+const { photosMissingThumbs, thumbPathFor, createMissingThumbs, THUMB_REDO_ABOVE_BYTES } = await import('../src/lib/imagesApi.js');
 
 describe('photosMissingThumbs', () => {
   it('lists photos that have no light copy yet', () => {
@@ -18,6 +18,16 @@ describe('photosMissingThumbs', () => {
 
   it('skips drafts and the copies themselves', () => {
     expect(photosMissingThumbs(['draft-cover-u1', 'draft-stop-9', 'thumb-cover-x'])).toEqual([]);
+  });
+
+  it('remakes copies from the older, heavier size', () => {
+    const files = [
+      { name: 'cover-a', size: 600000 },
+      { name: thumbPathFor('cover-a'), size: THUMB_REDO_ABOVE_BYTES + 1 },
+      { name: 'cover-b', size: 600000 },
+      { name: thumbPathFor('cover-b'), size: 120000 },
+    ];
+    expect(photosMissingThumbs(files)).toEqual(['cover-a']);
   });
 });
 

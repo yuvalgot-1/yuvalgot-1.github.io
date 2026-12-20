@@ -27,9 +27,91 @@
     <meta name="twitter:image" content="https://yuvalgot-1.github.io/og-image.png" />
     <meta name="twitter:title" content="מיטיבי לסת" />
     <meta name="twitter:description" content="חוויה שלמה, לא רק נקודה - גלו וחלקו מסלולי טיול עם תחנות, זמנים והמלצות." />
+    <!-- Loading screen: plain HTML and CSS so it shows the moment the page arrives, before
+         the app's JavaScript has downloaded. src/components/LoadingScreen.jsx draws the same
+         markup when the app itself is waiting, and continues these animations in step. -->
+    <style>
+      .boot {
+        --boot-bg: #14342B; --boot-cream: #F7F5EF; --boot-sage: #9CBBA9; --boot-mint: #7FBF9A; --boot-gold: #E0B15C;
+        --t0: 0ms;
+        position: fixed; inset: 0; z-index: 50;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+        padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
+        background: radial-gradient(120% 70% at 50% 38%, #1D4A3C 0%, var(--boot-bg) 62%);
+        color: var(--boot-cream);
+        font-family: 'Heebo', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+        text-align: center;
+      }
+      .boot__mark { position: relative; width: 104px; height: 104px; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .28)); }
+      .boot__mark svg { display: block; width: 100%; height: 100%; }
+      .boot__path { animation: boot-dash 1.2s linear infinite; animation-delay: var(--t0); }
+      .boot__pin { transform-box: fill-box; transform-origin: center; animation: boot-pin 2.4s ease-out infinite; }
+      .boot__pin--2 { animation-delay: calc(var(--t0) + 1.2s); }
+      .boot__pin--1, .boot__pin--3 { animation-delay: var(--t0); }
+      /* the traveller walks the route; coordinates are the logo's path at this size (64 -> 104) */
+      .boot__walker {
+        position: absolute; top: 0; left: 0; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px;
+        border-radius: 50%; background: var(--boot-cream); box-shadow: 0 0 0 4px rgba(247, 245, 239, .22);
+        offset-path: path('M27.6 73.1C27.6 73.1 35.75 55.25 50.4 55.25C65 55.25 69.9 39 69.9 30.9');
+        offset-rotate: 0deg;
+        animation: boot-walk 2.4s ease-in-out infinite; animation-delay: var(--t0);
+      }
+      .boot__name { font-size: 28px; font-weight: 900; letter-spacing: -.4px; line-height: 1.1; }
+      .boot__sub { margin-top: 4px; font-size: 14px; color: var(--boot-sage); }
+      .boot__hints { position: relative; width: 100%; max-width: 320px; height: 22px; margin-top: 6px; font-size: 15px; color: rgba(247, 245, 239, .86); }
+      .boot__hint { position: absolute; inset: 0; opacity: 0; animation: boot-hint 7.8s ease-in-out infinite; }
+      .boot__hint:nth-child(1) { animation-delay: var(--t0); }
+      .boot__hint:nth-child(2) { animation-delay: calc(var(--t0) + 2.6s); }
+      .boot__hint:nth-child(3) { animation-delay: calc(var(--t0) + 5.2s); }
+      .boot__bar { position: relative; width: 132px; height: 3px; border-radius: 3px; overflow: hidden; background: rgba(247, 245, 239, .14); }
+      .boot__bar::after {
+        content: ''; position: absolute; top: 0; bottom: 0; width: 40%; border-radius: 3px; background: var(--boot-mint);
+        animation: boot-bar 1.4s ease-in-out infinite; animation-delay: var(--t0);
+      }
+      .boot__slow { min-height: 20px; font-size: 13px; color: var(--boot-sage); opacity: 0; animation: boot-in .6s ease-out forwards; animation-delay: calc(var(--t0) + 7s); }
+      .boot__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      @keyframes boot-dash { to { stroke-dashoffset: -8; } }
+      @keyframes boot-walk { 0% { offset-distance: 0%; } 50% { offset-distance: 50%; } 100% { offset-distance: 100%; } }
+      @keyframes boot-pin { 0%, 18% { transform: scale(1.3); } 45%, 100% { transform: scale(1); } }
+      @keyframes boot-hint { 0% { opacity: 0; transform: translateY(6px); } 5%, 28% { opacity: 1; transform: none; } 33%, 100% { opacity: 0; transform: translateY(-6px); } }
+      @keyframes boot-bar { 0% { right: 100%; } 100% { right: -40%; } }
+      @keyframes boot-in { to { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) {
+        .boot__path, .boot__pin, .boot__bar::after { animation: none; }
+        .boot__walker { display: none; }
+        .boot__bar::after { right: 30%; }
+        .boot__hint { animation: none; }
+        .boot__hint:nth-child(1) { opacity: 1; }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot" role="status">
+        <span class="boot__sr">טוען מסלולים</span>
+        <div class="boot__mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <rect width="64" height="64" rx="18" fill="#14342B" stroke="#F7F5EF" stroke-opacity=".12" />
+            <path class="boot__path" d="M17 45C17 45 22 34 31 34C40 34 43 24 43 19" stroke="#7FBF9A" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="1 7" />
+            <circle class="boot__pin boot__pin--1" cx="17" cy="45" r="5.2" fill="#F7F5EF" />
+            <circle class="boot__pin boot__pin--2" cx="31" cy="34" r="4" fill="#E0B15C" />
+            <circle class="boot__pin boot__pin--3" cx="43" cy="19" r="5.2" fill="#F7F5EF" />
+          </svg>
+          <span class="boot__walker"></span>
+        </div>
+        <div aria-hidden="true">
+          <div class="boot__name">מיטיבי לסת</div>
+          <div class="boot__sub">חוויה שלמה, לא רק נקודה</div>
+        </div>
+        <div class="boot__hints" aria-hidden="true">
+          <span class="boot__hint">מכינים את המסלולים</span>
+          <span class="boot__hint">מחפשים את הקפה הכי טוב בדרך</span>
+          <span class="boot__hint">בודקים איפה אוכלים בסוף</span>
+        </div>
+        <div class="boot__bar" aria-hidden="true"></div>
+        <div class="boot__slow">החיבור איטי, עוד רגע וזה כאן</div>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
