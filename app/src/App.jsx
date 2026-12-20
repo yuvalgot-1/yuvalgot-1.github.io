@@ -6,6 +6,7 @@ import { fetchRoutes, insertRoute, updateRoute, deleteRoute } from './lib/routes
 import { createMissingThumbs, moveImage, removeImages } from './lib/imagesApi.js';
 import { fetchCreatorName, fetchSavedIds, addSavedRoutes, removeSavedRoute } from './lib/accountApi.js';
 import { fetchRatingStats, fetchMyRatings, rateRoute } from './lib/ratingsApi.js';
+import { readRoutesCache, saveRoutesToCache, saveRatingsToCache } from './lib/routesCache.js';
 import { COLLECTIONS } from './data/routes.js';
 import { TERMS_VERSION } from './data/terms.js';
 import { filterRoutes, hasActiveFilters, sortRoutes } from './utils/filterRoutes.js';
@@ -22,6 +23,7 @@ import RecoveryScreen from './components/RecoveryScreen.jsx';
 import GuideScreen from './components/GuideScreen.jsx';
 import OnboardingModal from './components/OnboardingModal.jsx';
 import CoachTour from './components/CoachTour.jsx';
+import LoadingScreen from './components/LoadingScreen.jsx';
 
 // rarely-used screens are loaded on demand to keep the first page load small
 const MyRoutesScreen = lazy(() => import('./components/MyRoutesScreen.jsx'));
@@ -33,6 +35,9 @@ const ROUTE_HASH = /^#\/route\/(.+)$/;
 // Read before Supabase clears the address: did the visitor arrive from a password-reset email?
 const OPENED_FOR_RECOVERY = window.location.hash.includes('type=recovery');
 const LINK_EXPIRED = /error_code=(otp_expired|access_denied)/.test(window.location.hash);
+
+// read once, before the first render, so a returning visitor's feed shows without waiting
+const CACHED = readRoutesCache();
 
 const DEFAULT_DRAFT = {
   editingId: null,
@@ -55,8 +60,8 @@ export default function App() {
   const [profileId, setProfileId] = useState(null);
   const [recovering, setRecovering] = useState(OPENED_FOR_RECOVERY);
 
-  const [baseRoutes, setBaseRoutes] = useState([]);
-  const [ratingStats, setRatingStats] = useState({});
+  const [baseRoutes, setBaseRoutes] = useState(() => CACHED?.routes ?? []);
+  const [ratingStats, setRatingStats] = useState(() => CACHED?.ratings ?? {});
   const [myRatings, setMyRatings] = useState({});
   const [routesLoading, setRoutesLoading] = useState(true);
   const [routesError, setRoutesError] = useState(null);
@@ -136,26 +141,37 @@ export default function App() {
     return () => window.removeEventListener('beforeinstallprompt', onPrompt);
   }, []);
 
+  const hasRoutes = useRef(baseRoutes.length > 0);
+  hasRoutes.current = baseRoutes.length > 0;
+
   const loadRoutes = useCallback(async () => {
     setRoutesLoading(true);
     setRoutesError(null);
     try {
       const data = await fetchRoutes();
       setBaseRoutes(data);
+      saveRoutesToCache(data);
     } catch (e) {
       setRoutesError(e.message || 'שגיאה בטעינת המסלולים');
+      if (hasRoutes.current) {
+        setToast('אין חיבור כרגע. מוצגים המסלולים מהביקור הקודם.');
+        setTimeout(() => setToast(''), 3500);
+      }
     } finally {
       setRoutesLoading(false);
     }
   }, []);
 
+  // Keyed on the user, not the session object: Supabase hands out a new session object
+  // on every token refresh (hourly, and when the tab comes back), and each one used to
+  // download all the routes again.
   useEffect(() => {
     if (!authLoading) loadRoutes();
-  }, [authLoading, session, loadRoutes]);
+  }, [authLoading, userId, loadRoutes]);
 
   // ratings are an extra: if they fail to load, routes still work without them
   const loadRatings = useCallback(() => {
-    fetchRatingStats().then(setRatingStats).catch(() => {});
+    fetchRatingStats().then((stats) => { setRatingStats(stats); saveRatingsToCache(stats); }).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -192,9 +208,10 @@ export default function App() {
     })();
   }, [userId, routesLoading, syncedUser, routes, saved, setSaved]);
 
-  // Photos from before the light copies existed get theirs once, from the first
-  // creator's browser that opens the site (only creators may write to storage).
-  const [thumbsDone, setThumbsDone] = useLocalStorageState('thumbsDone', false);
+  // Photos from before the light copies existed (or with the older, heavier copy)
+  // get theirs once, from the first creator's browser that opens the site (only
+  // creators may write to storage). The key changed when copies went to 800px.
+  const [thumbsDone, setThumbsDone] = useLocalStorageState('thumbsDone800', false);
   useEffect(() => {
     if (!userId || !creatorName || routesLoading || thumbsDone) return undefined;
     // wait until the page has settled so this never slows down what the creator sees
@@ -225,12 +242,14 @@ export default function App() {
   // open a shared link (#/route/<id>) once routes have loaded
   const [linkHandled, setLinkHandled] = useState(false);
   useEffect(() => {
-    if (routesLoading || linkHandled) return;
-    setLinkHandled(true);
+    if (linkHandled) return;
     const match = ROUTE_HASH.exec(window.location.hash);
-    if (!match) return;
-    const id = decodeURIComponent(match[1]);
-    if (routes.some((r) => r.id === id)) {
+    const id = match ? decodeURIComponent(match[1]) : null;
+    const found = id !== null && routes.some((r) => r.id === id);
+    // a route already in the saved copy opens at once; otherwise wait for the fresh list
+    if (routesLoading && !found) return;
+    setLinkHandled(true);
+    if (found) {
       setOpenId(id);
       setScreen('detail');
     }
@@ -540,17 +559,13 @@ export default function App() {
   const profileRoutes = visibleRoutes.filter((r) => r.owner_id === profileId);
   const profileName = profileRoutes[0]?.author || '';
 
-  if (authLoading || (routesLoading && routes.length === 0 && !routesError)) {
-    return (
-      <div className="app-shell-outer">
-        <div className="app-shell" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 400 }}>
-          <span style={{ color: 'var(--text-muted)' }}>טוען מסלולים...</span>
-        </div>
-      </div>
-    );
+  // With a saved copy of the routes the feed shows right away and fresh data swaps in.
+  if ((authLoading || routesLoading) && routes.length === 0 && !routesError) {
+    return <LoadingScreen />;
   }
 
-  if (routesError) {
+  // A failed refresh keeps showing the saved copy; the error page is only for a first visit.
+  if (routesError && routes.length === 0) {
     return (
       <div className="app-shell-outer">
         <div className="app-shell" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: 400, gap: 12 }}>
