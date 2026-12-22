@@ -1,25 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { placeBubble, scrollTargetFor } from '../utils/tourPlacement.js';
-
-// Each step highlights a real element on the feed. A step whose element is not on the
-// screen (for example, no routes match) is left out.
-const STEPS = [
-  {
-    selector: '[data-tour="search"]',
-    title: 'לאן יוצאים היום?',
-    text: 'חפשו מקום או אזור, או סננו לפי אזור, סוג תחנה וסוג טיול.',
-  },
-  {
-    selector: '.feed .route-card',
-    title: 'מסלול שלם, מהטבע ועד הארוחה',
-    text: 'לחצו על כרטיס כדי לראות את כל התחנות לפי הסדר. ♡ שומר את המסלול בלשונית "שמורים".',
-  },
-  {
-    selector: '.feed .human-note',
-    title: 'נכתב על ידי מטיילים',
-    text: 'כל מסלול נכתב על ידי אנשים שהיו שם, לא על ידי בינה מלאכותית.',
-  },
-];
+import { TOUR_STEPS } from '../utils/tourSteps.js';
 
 const PAD = 8;
 
@@ -70,7 +51,7 @@ export default function CoachTour({ onDone }) {
   }, [step]);
 
   useLayoutEffect(() => {
-    setSteps(STEPS.filter((s) => document.querySelector(s.selector)));
+    setSteps(TOUR_STEPS.filter((s) => document.querySelector(s.selector)));
   }, []);
 
   useEffect(() => {
