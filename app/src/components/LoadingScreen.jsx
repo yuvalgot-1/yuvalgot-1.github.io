@@ -5,10 +5,10 @@ import { useState } from 'react';
 // one; --t0 shifts every animation by the time already passed, so the loops carry on
 // where they were instead of jumping back to the start.
 
-export default function LoadingScreen() {
+export default function LoadingScreen({ leaving = false }) {
   const [t0] = useState(() => -Math.round(performance.now()) + 'ms');
   return (
-    <div className="boot" role="status" style={{ '--t0': t0 }}>
+    <div className={leaving ? 'boot boot--leaving' : 'boot'} role="status" aria-hidden={leaving || undefined} style={{ '--t0': t0 }}>
       <span className="boot__sr">טוען מסלולים</span>
       <div className="boot__mark" aria-hidden="true">
         <svg viewBox="0 0 64 64" fill="none">
