@@ -44,6 +44,7 @@ export default function Header({
           <button
             type="button"
             className="header-btn"
+            data-tour="theme"
             aria-label={dark ? 'מעבר למצב בהיר' : 'מעבר למצב כהה'}
             aria-pressed={dark}
             onClick={onToggleDark}
