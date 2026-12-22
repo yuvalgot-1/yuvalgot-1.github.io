@@ -31,7 +31,7 @@ const FAQ = [
   },
   {
     q: 'איך פותחים את האתר כמו אפליקציה?',
-    a: 'לחצו על "הוספה למסך הבית" בתחתית המסך ובצעו את השלבים. למדריך המלא לחצו על הקישור שבהמשך העמוד.',
+    a: 'בלשונית "חשבון" לחצו על "הוספה למסך הבית" ובצעו את השלבים. למדריך המלא לחצו על הקישור שבהמשך העמוד.',
   },
 ];
 
@@ -39,8 +39,8 @@ export default function GuideScreen({ onBack, onOpenInstall, onReplayTour }) {
   return (
     <div className="builder">
       <div className="builder__heading">
-        <span className="builder__title">איך משתמשים באתר</span>
-        <span className="builder__progress">שאלות ותשובות קצרות.</span>
+        <span className="builder__title">שאלות ותשובות</span>
+        <span className="builder__progress">כל מה שצריך לדעת על האתר, בקצרה.</span>
       </div>
 
       <div className="faq">

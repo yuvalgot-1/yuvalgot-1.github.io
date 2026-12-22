@@ -6,9 +6,9 @@ import PasswordResetForm from './PasswordResetForm.jsx';
 
 // what used to sit as three links under the bottom tabs
 const HELP_ITEMS = [
-  { id: 'guide', label: 'איך משתמשים', hint: 'הסבר קצר, והדרכה מחדש' },
-  { id: 'install', label: 'הוספה למסך הבית', hint: 'פותחים את האתר כמו אפליקציה' },
-  { id: 'terms', label: 'תנאי שימוש ופרטיות', hint: 'הכללים, ומה קורה למידע שלכם' },
+  { id: 'guide', label: 'שאלות ותשובות' },
+  { id: 'install', label: 'הוספה למסך הבית' },
+  { id: 'terms', label: 'תנאי שימוש ופרטיות' },
 ];
 
 export default function AccountScreen({ session, isCreator, creatorMode, onSignOut, onAccountDeleted, onOpenInfo, onSwitchToCreator, onSwitchToPublic }) {
@@ -202,11 +202,10 @@ export default function AccountScreen({ session, isCreator, creatorMode, onSignO
         <span className="help-list__title" id="help-list-title">עזרה ומידע</span>
         {HELP_ITEMS.map((item) => (
           <div key={item.id} className="help-list__item" {...press(() => onOpenInfo(item.id))}>
-            <span className="help-list__text">
-              <span className="help-list__label">{item.label}</span>
-              <span className="help-list__hint">{item.hint}</span>
-            </span>
-            <span className="help-list__chev" aria-hidden="true">‹</span>
+            <span className="help-list__label">{item.label}</span>
+            <svg className="help-list__chev" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 6l6 6-6 6" />
+            </svg>
           </div>
         ))}
       </section>
