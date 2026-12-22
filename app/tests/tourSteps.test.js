@@ -5,10 +5,16 @@ import { TOUR_STEPS } from '../src/utils/tourSteps.js';
 const header = readFileSync(new URL('../src/components/Header.jsx', import.meta.url), 'utf8');
 
 describe('tour steps', () => {
-  it('ends with the light/dark switch in the header', () => {
+  it('shows the light/dark switch just before the last step', () => {
+    const theme = TOUR_STEPS[TOUR_STEPS.length - 2];
+    expect(theme.selector).toBe('[data-tour="theme"]');
+    expect(theme.title).toBe('יום או לילה?');
+  });
+
+  it('ends with the "written by hikers" note', () => {
     const last = TOUR_STEPS[TOUR_STEPS.length - 1];
-    expect(last.selector).toBe('[data-tour="theme"]');
-    expect(last.title).toBe('יום או לילה?');
+    expect(last.selector).toBe('.feed .human-note');
+    expect(last.title).toBe('נכתב על ידי מטיילים');
   });
 
   it('points at an element the header actually marks', () => {
