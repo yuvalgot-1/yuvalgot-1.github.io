@@ -1,7 +1,8 @@
 /* Dark look ("לילה עירוני"): black backgrounds, the site's own greens in place of an accent
    colour - the deep header green #14342B for filled buttons and picks, mint #7FBF9A for small
    highlights. Applies when <html data-theme="dark">, which public/theme-init.js sets before the
-   first paint from the visitor's choice (header button). The light look is index.css as is. */
+   first paint from the visitor's choice (header button). The light look is index.css as is.
+   Colours only: sizes, weights and spacing stay exactly as in the light look. */
 :root[data-theme="dark"] { color-scheme: dark; }
 :root[data-theme="dark"] {
   --bg-outer: #0B0D0C;
@@ -34,15 +35,6 @@ html[data-theme="dark"],
 [data-theme="dark"] .app-header {
   color: #F2F4F0;
 }
-[data-theme="dark"] .app-header__title-main {
-  font-weight: 800;
-  font-size: 25px;
-  letter-spacing: -.3px;
-}
-[data-theme="dark"] .app-header__title-main::after {
-  content: '.';
-  color: #7FBF9A;
-}
 [data-theme="dark"] .mode-toggle,
 [data-theme="dark"] .header-btn {
   background: #1A1E1C !important;
@@ -51,7 +43,7 @@ html[data-theme="dark"],
 }
 [data-theme="dark"] .search-row {
   background: #1A1E1C;
-  border: 1px solid #2C322F;
+  box-shadow: inset 0 0 0 1px #2C322F;
 }
 [data-theme="dark"] .search-row input {
   color: #F2F4F0;
@@ -75,36 +67,23 @@ html[data-theme="dark"],
   color: #111413;
   border-color: #7FBF9A;
 }
-[data-theme="dark"] .feed__title {
-  font-size: 22px;
-  font-weight: 800;
-}
 [data-theme="dark"] .human-note {
   background: #1A1E1C;
   color: #A5ADA6;
-  border: 1px solid #2C322F;
+  box-shadow: inset 0 0 0 1px #2C322F;
 }
 [data-theme="dark"] .human-note__icon {
   background: #7FBF9A !important;
   color: #111413 !important;
 }
 [data-theme="dark"] .route-card {
-  border-radius: 22px;
   box-shadow: none;
   background: #1A1E1C;
-}
-[data-theme="dark"] .route-card__cover {
-  height: 250px;
-}
-[data-theme="dark"] .route-card__title {
-  font-size: 24px;
-  font-weight: 800;
 }
 [data-theme="dark"] .route-card__chain {
   color: #7FBF9A;
 }
 [data-theme="dark"] .route-card__scrim {
-  height: 180px;
   background: linear-gradient(to top, rgba(17, 20, 19, .95), rgba(17, 20, 19, 0));
 }
 [data-theme="dark"] .route-card__tag {
@@ -151,15 +130,8 @@ html[data-theme="dark"],
 [data-theme="dark"] .image-slot {
   background: #1A1E1C;
 }
-[data-theme="dark"] .detail-cover {
-  height: 320px;
-}
 [data-theme="dark"] .detail-cover__scrim {
   background: linear-gradient(to top, #111413 0%, rgba(17,20,19,.1) 60%, rgba(17,20,19,.4) 100%);
-}
-[data-theme="dark"] .detail-cover__title {
-  font-size: 30px;
-  font-weight: 800;
 }
 [data-theme="dark"] .detail-cover__area {
   color: #7FBF9A;
@@ -174,7 +146,6 @@ html[data-theme="dark"],
 }
 [data-theme="dark"] .detail-facts__value {
   color: #7FBF9A;
-  font-size: 18px;
 }
 [data-theme="dark"] .timeline__dot {
   background: #7FBF9A;
@@ -218,9 +189,6 @@ html[data-theme="dark"],
 [data-theme="dark"] .detail-cover__text {
   color: #F2F4F0;
 }
-[data-theme="dark"] .detail-cover__text {
-  bottom: 24px;
-}
 [data-theme="dark"] .chip--active,
 [data-theme="dark"] .small-chip--active,
 [data-theme="dark"] .bottom-nav__tabs .bottom-nav__item--active,
@@ -240,7 +208,7 @@ html[data-theme="dark"],
 [data-theme="dark"] .editors-pick-badge {
   background: #14342B !important;
   color: #F7F5EF !important;
-  border: 1px solid #7FBF9A;
+  box-shadow: inset 0 0 0 1px #7FBF9A;
 }
 [data-theme="dark"] .timeline__dot,
 [data-theme="dark"] .route-card__initials,
@@ -248,9 +216,6 @@ html[data-theme="dark"],
   background: #14342B !important;
   color: #F7F5EF !important;
   box-shadow: 0 0 0 1.5px #7FBF9A;
-}
-[data-theme="dark"] .app-header__title-main::after {
-  color: #7FBF9A;
 }
 
 [data-theme="dark"] .timeline__line { background: #2C322F; }
