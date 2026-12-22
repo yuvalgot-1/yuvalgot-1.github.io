@@ -204,7 +204,7 @@ export default function AccountScreen({ session, isCreator, creatorMode, onSignO
           <div key={item.id} className="help-list__item" {...press(() => onOpenInfo(item.id))}>
             <span className="help-list__label">{item.label}</span>
             <svg className="help-list__chev" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M9 6l6 6-6 6" />
+              <path d="M15 6l-6 6 6 6" />
             </svg>
           </div>
         ))}
