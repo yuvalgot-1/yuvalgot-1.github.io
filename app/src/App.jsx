@@ -638,6 +638,10 @@ export default function App() {
     );
   }
 
+  // the bottom nav stays out of a route's own page, so the route gets the whole screen
+  // (its cover has a back button), and out of the terms gate before they're accepted
+  const showNav = (termsAccepted || screen !== 'terms') && screen !== 'detail';
+
   return (
     <div className="app-shell-outer">
       <div className="app-shell">
@@ -662,7 +666,7 @@ export default function App() {
           onToggleDark={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         />
 
-        <div className="app-body">
+        <div className={'app-body' + (showNav ? '' : ' app-body--no-nav')}>
           <Suspense fallback={null}>
           {screen === 'feed' && (
             <FeedScreen
@@ -788,7 +792,7 @@ export default function App() {
           </Suspense>
         </div>
 
-        {(termsAccepted || screen !== 'terms') && <BottomNav mode={mode} screen={screen} onNavigate={navigate} />}
+        {showNav && <BottomNav mode={mode} screen={screen} onNavigate={navigate} />}
 
         {toast && <div className="toast">{toast}</div>}
 
