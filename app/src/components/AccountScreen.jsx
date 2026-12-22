@@ -4,7 +4,14 @@ import { describeAuthError, isEmailNotConfirmed } from '../lib/authErrors.js';
 import { press } from '../utils/a11y.js';
 import PasswordResetForm from './PasswordResetForm.jsx';
 
-export default function AccountScreen({ session, isCreator, creatorMode, onSignOut, onAccountDeleted, onOpenInstall, onSwitchToCreator, onSwitchToPublic }) {
+// what used to sit as three links under the bottom tabs
+const HELP_ITEMS = [
+  { id: 'guide', label: 'איך משתמשים', hint: 'הסבר קצר, והדרכה מחדש' },
+  { id: 'install', label: 'הוספה למסך הבית', hint: 'פותחים את האתר כמו אפליקציה' },
+  { id: 'terms', label: 'תנאי שימוש ופרטיות', hint: 'הכללים, ומה קורה למידע שלכם' },
+];
+
+export default function AccountScreen({ session, isCreator, creatorMode, onSignOut, onAccountDeleted, onOpenInfo, onSwitchToCreator, onSwitchToPublic }) {
   const [tab, setTab] = useState('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -191,9 +198,18 @@ export default function AccountScreen({ session, isCreator, creatorMode, onSignO
         </form>
       )}
 
-      <span className="link-action" style={{ textAlign: 'center' }} {...press(onOpenInstall)}>
-        איך מוסיפים את האתר למסך הבית?
-      </span>
+      <section className="builder-card help-list" aria-labelledby="help-list-title">
+        <span className="help-list__title" id="help-list-title">עזרה ומידע</span>
+        {HELP_ITEMS.map((item) => (
+          <div key={item.id} className="help-list__item" {...press(() => onOpenInfo(item.id))}>
+            <span className="help-list__text">
+              <span className="help-list__label">{item.label}</span>
+              <span className="help-list__hint">{item.hint}</span>
+            </span>
+            <span className="help-list__chev" aria-hidden="true">‹</span>
+          </div>
+        ))}
+      </section>
     </div>
   );
 }

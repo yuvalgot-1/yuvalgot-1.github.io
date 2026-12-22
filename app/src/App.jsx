@@ -99,6 +99,7 @@ export default function App() {
   const [justPublished, setJustPublished] = useState(false);
   const [toast, setToast] = useState('');
   const [termsAtPrivacy, setTermsAtPrivacy] = useState(false);
+  const [infoFrom, setInfoFrom] = useState('feed'); // where the back button of a help page returns
 
   const isCreator = mode === 'creator';
   const creatorReady = isCreator && !!session && !!creatorName;
@@ -330,9 +331,17 @@ export default function App() {
   }
 
   // privacy is a section of the terms; opening it jumps straight there
-  function openTerms(atPrivacy = false) {
+  function openTerms(atPrivacy = false, from = 'feed') {
     setTermsAtPrivacy(atPrivacy);
+    setInfoFrom(from);
     setScreen('terms');
+  }
+
+  // the help pages (guide, home-screen install, terms) open from the account page and go back there
+  function openInfo(id) {
+    if (id === 'terms') { openTerms(false, 'account'); return; }
+    setInfoFrom('account');
+    setScreen(id);
   }
 
   function acceptTerms() {
@@ -673,19 +682,19 @@ export default function App() {
 
           {screen === 'terms' && (
             <TermsScreen
-              onBack={() => setScreen('feed')}
+              onBack={() => setScreen(termsAccepted ? infoFrom : 'feed')}
               scrollToPrivacy={termsAtPrivacy}
               onAccept={termsAccepted ? null : acceptTerms}
             />
           )}
 
           {screen === 'guide' && (
-            <GuideScreen onBack={() => setScreen('feed')} onOpenInstall={() => setScreen('install')} onReplayTour={replayTour} />
+            <GuideScreen onBack={() => setScreen(infoFrom)} onOpenInstall={() => setScreen('install')} onReplayTour={replayTour} />
           )}
 
           {screen === 'install' && (
             <InstallScreen
-              onBack={() => setScreen('feed')}
+              onBack={() => setScreen(infoFrom)}
               installPrompt={installPrompt}
               onInstall={runInstall}
               installed={installed}
@@ -699,7 +708,7 @@ export default function App() {
               creatorMode={isCreator}
               onSignOut={isCreator ? logout : signOut}
               onAccountDeleted={accountDeleted}
-              onOpenInstall={() => setScreen('install')}
+              onOpenInfo={openInfo}
               onSwitchToCreator={() => { setMode('creator'); setScreen('mine'); }}
               onSwitchToPublic={() => { setMode('public'); setScreen('feed'); }}
             />

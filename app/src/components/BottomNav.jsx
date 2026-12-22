@@ -1,6 +1,8 @@
 import { press } from '../utils/a11y.js';
 import Icon from './Icon.jsx';
 
+const INFO_SCREENS = ['guide', 'install', 'terms'];
+
 export default function BottomNav({ mode, screen, onNavigate }) {
   const isCreator = mode === 'creator';
   const tabs = isCreator
@@ -20,7 +22,10 @@ export default function BottomNav({ mode, screen, onNavigate }) {
     <nav className="bottom-nav" aria-label="ניווט ראשי">
       <div className="bottom-nav__tabs">
         {tabs.map((t) => {
-          const active = screen === t.id || (t.id === 'feed' && (screen === 'detail' || screen === 'profile'));
+          const active = screen === t.id
+            || (t.id === 'feed' && (screen === 'detail' || screen === 'profile'))
+            // the help pages live under the account page
+            || (t.id === 'account' && INFO_SCREENS.includes(screen));
           return (
             <div
               key={t.id}
@@ -35,13 +40,6 @@ export default function BottomNav({ mode, screen, onNavigate }) {
         })}
       </div>
 
-      {!isCreator && (
-        <div className="bottom-nav__links">
-          <span className="link-action" {...press(() => onNavigate('guide'))}>איך משתמשים</span>
-          <span className="link-action" {...press(() => onNavigate('install'))}>הוספה למסך הבית</span>
-          <span className="link-action" {...press(() => onNavigate('terms'))}>תנאי שימוש ופרטיות</span>
-        </div>
-      )}
     </nav>
   );
 }
