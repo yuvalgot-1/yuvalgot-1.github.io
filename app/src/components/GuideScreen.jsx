@@ -38,9 +38,12 @@ const FAQ = [
 export default function GuideScreen({ onBack, onOpenInstall, onReplayTour }) {
   return (
     <div className="builder">
-      <div className="builder__heading">
-        <span className="builder__title">שאלות ותשובות</span>
-        <span className="builder__progress">כל מה שצריך לדעת על האתר, בקצרה.</span>
+      <div className="page-head">
+        <button type="button" className="page-back" onClick={onBack} aria-label="חזרה">›</button>
+        <div className="builder__heading">
+          <span className="builder__title">שאלות ותשובות</span>
+          <span className="builder__progress">כל מה שצריך לדעת על האתר, בקצרה.</span>
+        </div>
       </div>
 
       <div className="faq">
@@ -58,7 +61,6 @@ export default function GuideScreen({ onBack, onOpenInstall, onReplayTour }) {
       <span className="link-action" style={{ textAlign: 'center' }} {...press(onReplayTour)}>
         להציג שוב את ההדרכה
       </span>
-      <span className="link-action" style={{ textAlign: 'center' }} {...press(onBack)}>חזרה</span>
     </div>
   );
 }

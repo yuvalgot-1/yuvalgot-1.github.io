@@ -251,3 +251,10 @@ html[data-theme="dark"],
 [data-theme="dark"] .tour__next { color: #F7F5EF; }
 [data-theme="dark"] .publish-btn { box-shadow: inset 0 0 0 1.5px #7FBF9A; }
 [data-theme="dark"] .badge--published { color: #7FBF9A; }
+
+/* round back button at the top of a help page (FAQ) */
+[data-theme="dark"] .page-back {
+  color: #F2F4F0;
+  border-color: #2C322F;
+  box-shadow: none;
+}
