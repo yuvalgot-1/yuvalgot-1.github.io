@@ -257,7 +257,7 @@ button, input, textarea { font-family: inherit; }
   flex: 1 1 auto;
   overflow-y: auto;
   /* room for the fixed bottom nav, so the last item isn't hidden under it */
-  padding: 0 0 calc(150px + env(safe-area-inset-bottom));
+  padding: 0 0 calc(120px + env(safe-area-inset-bottom));
 }
 
 .feed {
@@ -662,7 +662,7 @@ button, input, textarea { font-family: inherit; }
 
 .toast {
   position: fixed;
-  bottom: calc(140px + env(safe-area-inset-bottom));
+  bottom: calc(110px + env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
   background: var(--bg-header);
@@ -1133,13 +1133,26 @@ a:focus-visible {
 }
 
 .bottom-nav__tabs { display: flex; width: 100%; }
-.bottom-nav__links {
+
+/* ---------- Account: help & info list ---------- */
+
+.help-list { gap: 0; padding-top: 14px; padding-bottom: 6px; }
+.help-list__title { font-size: 15px; font-weight: 800; color: var(--text-dark); margin-bottom: 4px; }
+.help-list__item {
   display: flex;
-  justify-content: center;
-  gap: 14px;
-  font-size: 11.5px;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 0;
+  cursor: pointer;
+  border-top: 1px solid var(--border-light);
 }
-.bottom-nav__links .link-action { font-size: 11.5px; min-height: 28px; display: inline-flex; align-items: center; }
+.help-list__title + .help-list__item { border-top: none; }
+.help-list__item:active { opacity: .6; }
+.help-list__text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.help-list__label { font-size: 14.5px; font-weight: 700; color: var(--text-dark); }
+.help-list__hint { font-size: 12.5px; color: var(--text-faint); }
+.help-list__chev { font-size: 22px; line-height: 1; color: var(--text-faint); }
 
 /* ---------- Ratings ---------- */
 
