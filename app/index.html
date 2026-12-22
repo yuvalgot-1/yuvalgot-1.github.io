@@ -13,6 +13,7 @@
     <meta name="apple-mobile-web-app-title" content="מיטיבי לסת" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>מיטיבי לסת</title>
+    <script src="/theme-init.js"></script>
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="he_IL" />
@@ -69,6 +70,7 @@
         animation: boot-bar 1.4s ease-in-out infinite; animation-delay: var(--t0);
       }
       .boot__slow { min-height: 20px; font-size: 13px; color: var(--boot-sage); opacity: 0; animation: boot-in .6s ease-out forwards; animation-delay: calc(var(--t0) + 7s); }
+      .boot--leaving { opacity: 0; transform: scale(1.04); pointer-events: none; transition: opacity .45s ease-out, transform .45s ease-out; }
       .boot__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
       @keyframes boot-dash { to { stroke-dashoffset: -8; } }
       @keyframes boot-walk { 0% { offset-distance: 0%; } 50% { offset-distance: 50%; } 100% { offset-distance: 100%; } }
@@ -82,6 +84,7 @@
         .boot__bar::after { right: 30%; }
         .boot__hint { animation: none; }
         .boot__hint:nth-child(1) { opacity: 1; }
+        .boot--leaving { transform: none; }
       }
     </style>
   </head>

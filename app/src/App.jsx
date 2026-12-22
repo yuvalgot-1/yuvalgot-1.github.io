@@ -51,6 +51,10 @@ const DEFAULT_DRAFT = {
   ],
 };
 
+// How long the loading screen stays up at least, counted from the page's start, and its fade-out.
+const BOOT_MIN_MS = 1800;
+const BOOT_FADE_MS = 450;
+
 export default function App() {
   const [session, setSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -75,6 +79,14 @@ export default function App() {
   const termsAccepted = acceptedTerms === TERMS_VERSION;
   // the short first-visit tour; skipping it counts as seen
   const [tourSeen, setTourSeen] = useLocalStorageState('tourSeen', false);
+  // light (the default) or dark look; public/theme-init.js applies it before the first paint
+  const [theme, setTheme] = useLocalStorageState('theme', 'light');
+  useEffect(() => {
+    const dark = theme === 'dark';
+    if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+    else document.documentElement.removeAttribute('data-theme');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#111413' : '#14342B');
+  }, [theme]);
   // asked for again from the guide: shown whoever is signed in and in either mode
   const [tourReplay, setTourReplay] = useState(false);
 
@@ -560,7 +572,25 @@ export default function App() {
   const profileName = profileRoutes[0]?.author || '';
 
   // With a saved copy of the routes the feed shows right away and fresh data swaps in.
-  if ((authLoading || routesLoading) && routes.length === 0 && !routesError) {
+  const appReady = !((authLoading || routesLoading) && routes.length === 0 && !routesError);
+
+  // The loading screen stays up for a short minimum (counted from the page's start) and then
+  // fades out over the app, which is already drawn and loading its photos underneath, so the
+  // brand screen is seen instead of flashing by, without holding back any real work.
+  const [bootPhase, setBootPhase] = useState('show'); // show -> leaving -> gone
+  useEffect(() => {
+    if (!appReady || bootPhase !== 'show') return undefined;
+    const t = setTimeout(() => setBootPhase('leaving'), Math.max(80, BOOT_MIN_MS - performance.now()));
+    return () => clearTimeout(t);
+  }, [appReady, bootPhase]);
+  useEffect(() => {
+    if (bootPhase !== 'leaving') return undefined;
+    const t = setTimeout(() => setBootPhase('gone'), BOOT_FADE_MS);
+    return () => clearTimeout(t);
+  }, [bootPhase]);
+  const bootOverlay = bootPhase !== 'gone' && <LoadingScreen leaving={bootPhase === 'leaving'} />;
+
+  if (!appReady) {
     return <LoadingScreen />;
   }
 
@@ -574,6 +604,7 @@ export default function App() {
           </span>
           <span className="link-action" onClick={loadRoutes}>נסה שוב</span>
         </div>
+        {bootOverlay}
       </div>
     );
   }
@@ -593,6 +624,7 @@ export default function App() {
           />
           {toast && <div className="toast">{toast}</div>}
         </div>
+        {bootOverlay}
       </div>
     );
   }
@@ -617,6 +649,8 @@ export default function App() {
           signedIn={!!session}
           accountActive={screen === 'account'}
           onOpenAccount={() => navigate('account')}
+          dark={theme === 'dark'}
+          onToggleDark={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         />
 
         <div className="app-body">
@@ -751,7 +785,7 @@ export default function App() {
 
         {/* first visit: visitors only (not in creator mode, not for a signed-in creator), and not before
             a shared route link has opened, so it waits until the visitor first reaches the feed */}
-        {termsAccepted && screen === 'feed' && (tourReplay || (!tourSeen && linkHandled && !authLoading
+        {termsAccepted && screen === 'feed' && bootPhase === 'gone' && (tourReplay || (!tourSeen && linkHandled && !authLoading
           && !isCreator && creatorName === null)) && (
           <CoachTour onDone={finishTour} />
         )}
@@ -760,6 +794,7 @@ export default function App() {
           <OnboardingModal onAccept={acceptTerms} onOpenTerms={() => openTerms()} />
         )}
       </div>
+      {bootOverlay}
     </div>
   );
 }

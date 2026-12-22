@@ -22,6 +22,8 @@ export default function Header({
   signedIn,
   accountActive,
   onOpenAccount,
+  dark,
+  onToggleDark,
 }) {
   const isCreator = mode === 'creator';
   const [open, setOpen] = useState(null);
@@ -39,6 +41,15 @@ export default function Header({
           <span className="app-header__title-sub">חוויה שלמה, לא רק נקודה</span>
         </div>
         <div className="app-header__actions">
+          <button
+            type="button"
+            className="header-btn"
+            aria-label={dark ? 'מעבר למצב בהיר' : 'מעבר למצב כהה'}
+            aria-pressed={dark}
+            onClick={onToggleDark}
+          >
+            <Icon name={dark ? 'sun' : 'moon'} size={18} />
+          </button>
           <button
             type="button"
             className={'header-btn' + (accountActive ? ' header-btn--active' : '')}
