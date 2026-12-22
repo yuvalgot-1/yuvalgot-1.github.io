@@ -859,23 +859,31 @@ button, input, textarea { font-family: inherit; }
 
 /* ---------- Bottom nav ---------- */
 
-/* pinned to the bottom of the screen so the tabs stay reachable while scrolling.
-   fixed (not sticky): .app-shell clips its overflow, which stops sticky from following the page. */
+/* a floating, see-through capsule pinned near the bottom of the screen, so the tabs stay
+   reachable while scrolling and the page shows (blurred) behind them.
+   fixed (not sticky): .app-shell clips its overflow, which stops sticky from following the page.
+   The blur only covers this small strip, so scrolling stays smooth on older phones; browsers
+   without backdrop-filter get an almost solid background instead (see @supports below). */
 .bottom-nav {
   position: fixed;
-  bottom: 0;
+  bottom: calc(10px + env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
-  width: 100%;
-  max-width: 430px;
+  width: calc(100% - 24px);
+  max-width: 406px;
   z-index: 15;
-  background: rgba(247, 245, 239, .97);
-  border-top: 1px solid var(--border-nav);
+  background: rgba(247, 245, 239, .72);
+  border: 1px solid rgba(255, 255, 255, .6);
+  border-radius: 999px;
+  box-shadow: 0 8px 28px rgba(18, 32, 27, .16), 0 1px 3px rgba(18, 32, 27, .08);
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
-  backdrop-filter: blur(8px);
+  padding: 6px;
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .bottom-nav { background: rgba(247, 245, 239, .97); }
 }
 
 .bottom-nav__item {
@@ -1118,11 +1126,16 @@ a:focus-visible {
 .bottom-nav__icon { display: flex; align-items: center; justify-content: center; height: 22px; }
 .bottom-nav__icon svg { display: block; }
 
-/* equal-sized tabs; the green pill shows only on the current tab (and while pressing one) */
-.bottom-nav__tabs { gap: 8px; }
+/* equal-sized tabs; the green capsule shows only on the current tab (and while pressing one) */
+.bottom-nav__tabs { gap: 4px; }
 .bottom-nav__tabs .bottom-nav__item {
   border: 1.5px solid transparent;
-  padding: 10px 4px;
+  border-radius: 999px;
+  padding: 8px 4px;
+  gap: 3px;
+  /* a shade darker than the plain inactive grey, so the labels stay readable over the
+     see-through background */
+  color: var(--text-faint);
   transition: background-color .15s, border-color .15s;
 }
 .bottom-nav__tabs .bottom-nav__item:active { background: var(--accent-soft); }
@@ -1133,6 +1146,15 @@ a:focus-visible {
 }
 
 .bottom-nav__tabs { display: flex; width: 100%; }
+/* one line per label, so the capsule keeps its shape; on the narrowest phones (four creator
+   tabs at 320px) the labels shrink a little instead of wrapping */
+.bottom-nav__label { white-space: nowrap; }
+@media (max-width: 360px) {
+  .bottom-nav { width: calc(100% - 16px); padding: 5px; }
+  .bottom-nav__tabs { gap: 2px; }
+  .bottom-nav__tabs .bottom-nav__item { padding-left: 2px; padding-right: 2px; }
+  .bottom-nav__label { font-size: 10.5px; letter-spacing: -.2px; }
+}
 
 /* ---------- Account: help & info list ---------- */
 
