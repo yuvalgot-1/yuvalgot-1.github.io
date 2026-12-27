@@ -55,10 +55,10 @@ export default function GuideScreen({ onBack, onOpenInstall, onReplayTour }) {
         ))}
       </div>
 
-      <span className="link-action" style={{ textAlign: 'center' }} {...press(onOpenInstall)}>
+      <span className="link-action guide-link" style={{ textAlign: 'center' }} {...press(onOpenInstall)}>
         איך מוסיפים את האתר למסך הבית?
       </span>
-      <span className="link-action" style={{ textAlign: 'center' }} {...press(onReplayTour)}>
+      <span className="link-action guide-link" style={{ textAlign: 'center' }} {...press(onReplayTour)}>
         להציג שוב את ההדרכה
       </span>
     </div>

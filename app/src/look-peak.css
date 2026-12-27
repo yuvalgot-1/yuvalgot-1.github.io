@@ -8,8 +8,8 @@
 
 :root {
   --pk-page: #EEF0E9;
-  --pk-bg: url('/look/bg-light.jpg');
-  --pk-hero: url('/look/peak-light.jpg');
+  --pk-bg: url('./assets/look/bg-light.jpg');
+  --pk-hero: url('./assets/look/peak-light.jpg');
   --pk-hero-sky: #D8E2D7;
   /* the colour at the very top of the mountain picture and of the page background: iPhones paint
      the status bar (behind the clock) in the page colour, so it matches with no seam */
@@ -30,8 +30,8 @@
 }
 :root[data-theme="dark"] {
   --pk-page: #0B0D0C;
-  --pk-bg: url('/look/bg-dark.jpg');
-  --pk-hero: url('/look/peak-dark.jpg');
+  --pk-bg: url('./assets/look/bg-dark.jpg');
+  --pk-hero: url('./assets/look/peak-dark.jpg');
   --pk-hero-sky: #101714;
   --pk-top: #101714;
   --pk-hero-text: #F2F4F0;
@@ -484,3 +484,22 @@ html, body, .app-shell-outer { background: var(--pk-top) !important; }
 
 /* a stop opened for changes in the route builder */
 .app-shell-outer .add-stop--edit { border-color: var(--pk-accent); border-radius: 26px; }
+
+/* text panels that became rounded glass cards need room inside, so their lines don't run into
+   the round corners */
+.app-shell-outer .account-danger { padding: 18px 22px; border-top: 1px solid var(--pk-glass-border) !important; }
+.app-shell-outer .install-steps { padding: 16px 20px; }
+.app-shell-outer .faq__item { padding: 16px 22px; }
+/* the two links under the questions sit on the page background: give them their own solid
+   pill, so they read the same whatever the picture behind them */
+.app-shell-outer .guide-link {
+  align-self: center;
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: var(--pk-glass-strong);
+  border: 1px solid var(--pk-glass-border);
+  box-shadow: var(--pk-shadow);
+  color: var(--text-dark) !important;
+  text-decoration: none;
+  font-weight: 600;
+}
