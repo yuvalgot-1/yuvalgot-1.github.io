@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { COLLECTIONS, AREAS, CATEGORIES } from '../data/routes.js';
 import { press } from '../utils/a11y.js';
 import Icon from './Icon.jsx';
@@ -27,6 +27,19 @@ export default function Header({
 }) {
   const isCreator = mode === 'creator';
   const [open, setOpen] = useState(null);
+  const filtersRef = useRef(null);
+  // an open list closes on a tap anywhere else, or on Escape
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => { if (!filtersRef.current?.contains(e.target)) setOpen(null); };
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(null); };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
   const dropdowns = [
     { key: 'area', title: 'אזור', allLabel: 'כל האזורים', value: areaFilter, options: AREA_FILTERS, labelOf: (v) => v, onPick: onAreaFilter },
     { key: 'cat', title: 'סוג תחנה', allLabel: 'הכול', group: 'יש בדרך תחנה של', value: stopCat, options: ['all', ...Object.keys(CATEGORIES)], labelOf: (v) => CATEGORIES[v].label, onPick: onStopCat },
@@ -97,7 +110,7 @@ export default function Header({
               dir="rtl"
             />
           </div>
-          <div className="filter-row">
+          <div className="filter-row" ref={filtersRef}>
             {dropdowns.map((d) => (
               <div className="area-filter" key={d.key}>
                 <div
@@ -107,7 +120,7 @@ export default function Header({
                   {...press(() => setOpen((o) => (o === d.key ? null : d.key)))}
                 >
                   <span>{d.value === 'all' ? d.title : d.labelOf(d.value)}</span>
-                  <span className="area-filter__arrow">{open === d.key ? '▴' : '▾'}</span>
+                  <span className="area-filter__arrow">{open === d.key ? '▾' : '▴'}</span>
                 </div>
                 {open === d.key && (
                   <div className="area-filter__panel">
