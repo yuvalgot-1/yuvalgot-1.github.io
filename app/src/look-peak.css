@@ -456,3 +456,6 @@ html, body, .app-shell-outer { background: var(--pk-page) !important; }
   color: var(--pk-on-accent) !important;
 }
 .app-shell-outer .toast { background: var(--pk-accent) !important; color: var(--pk-on-accent) !important; }
+
+/* a stop opened for changes in the route builder */
+.app-shell-outer .add-stop--edit { border-color: var(--pk-accent); border-radius: 26px; }
