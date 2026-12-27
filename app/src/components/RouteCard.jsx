@@ -2,14 +2,15 @@ import ImageSlot from './ImageSlot.jsx';
 import { CATEGORIES, COLLECTIONS, getCategory } from '../data/routes.js';
 import { press } from '../utils/a11y.js';
 import RatingSummary from './RatingSummary.jsx';
+import Icon from './Icon.jsx';
 
-function categoryCounts(stops) {
-  const counts = {};
-  for (const s of stops) counts[s.cat] = (counts[s.cat] || 0) + 1;
-  return Object.keys(CATEGORIES).filter((c) => counts[c]).map((c) => ({ cat: c, count: counts[c] }));
-}
+// how many stops the card lists before "ועוד N"
+const STOPS_SHOWN = 3;
 
 export default function RouteCard({ route, saved, onOpen, onToggleSave, onOpenProfile, priority }) {
+  const shown = route.stops.slice(0, STOPS_SHOWN);
+  const more = route.stops.length - shown.length;
+  const collections = route.collections.filter((c) => COLLECTIONS.some((x) => x.id === c));
   return (
     <div className="route-card" {...press(() => onOpen(route.id))}>
       <div className="route-card__cover">
@@ -19,42 +20,45 @@ export default function RouteCard({ route, saved, onOpen, onToggleSave, onOpenPr
         {route.is_featured && <span className="editors-pick-badge">✦ בחירת העורכים</span>}
         <div className="route-card__cover-text">
           <span className="route-card__title">{route.title}</span>
-          <span className="route-card__chain">{route.stops.map((s) => s.name).join(' ← ')}</span>
+          <span className="route-card__chain">{route.area} · {route.duration} · {route.stops.length} תחנות</span>
+        </div>
+        <span className="route-card__view" aria-hidden="true"><Icon name="spark" size={15} />צפייה במסלול</span>
+        <div
+          className={'save-btn' + (saved ? ' save-btn--active' : '')}
+          aria-label={saved ? 'הסרה מהשמורים' : 'שמירה'}
+          aria-pressed={!!saved}
+          {...press((e) => { e.stopPropagation(); onToggleSave(route.id); })}
+        >
+          <span className="save-btn__icon">{saved ? '♥' : '♡'}</span>
         </div>
       </div>
-      <div className="route-card__tags">
-        {categoryCounts(route.stops).map(({ cat, count }) => (
-          <span className="route-card__tag" key={cat} style={{ color: getCategory(cat).color, borderColor: getCategory(cat).color }}>
-            {getCategory(cat).icon} {getCategory(cat).label}{count > 1 ? ' ×' + count : ''}
-          </span>
+      <ol className="route-card__stops" aria-label="התחנות בדרך">
+        {shown.map((s, i) => (
+          <li className="route-card__stop" key={i}>
+            <span className="route-card__stop-icon" style={{ color: getCategory(s.cat).color }}><Icon name={CATEGORIES[s.cat] ? s.cat : 'nature'} size={17} /></span>
+            <span className="route-card__stop-text">
+              <span className="route-card__stop-name">{s.name}</span>
+              <span className="route-card__stop-kind">{getCategory(s.cat).label}{s.spend && s.spend !== 'לא צוין' ? ' · ' + s.spend : ''}</span>
+            </span>
+            <span className="route-card__stop-num">{String(i + 1).padStart(2, '0')}</span>
+          </li>
         ))}
-        {route.collections.filter((c) => COLLECTIONS.some((x) => x.id === c)).map((c) => (
-          <span className="route-card__tag route-card__tag--plain" key={c}>
-            {COLLECTIONS.find((x) => x.id === c).label}
-          </span>
-        ))}
-      </div>
+        {more > 0 && <li className="route-card__more">ועוד {more} {more === 1 ? 'תחנה' : 'תחנות'}</li>}
+      </ol>
       <div className="route-card__meta">
-        <div className="route-card__facts">
-          <span>{route.duration}</span>
-          <span className="route-card__facts-sep">•</span>
-          <span>{route.stops.length} תחנות</span>
+        <div className="route-card__tags">
+          {collections.map((c) => (
+            <span className="route-card__tag route-card__tag--plain" key={c}>
+              {COLLECTIONS.find((x) => x.id === c).label}
+            </span>
+          ))}
         </div>
-        <div className="route-card__right">
-          <div
-            className={'route-card__author' + (onOpenProfile ? ' route-card__author--link' : '')}
-            {...press(onOpenProfile ? (e) => { e.stopPropagation(); onOpenProfile(route.owner_id); } : undefined)}
-          >
-            <span className="route-card__initials">{route.author.slice(0, 1)}</span>
-            <span>מאת {route.author}</span>
-          </div>
-          <div
-            className={'save-btn' + (saved ? ' save-btn--active' : '')}
-            {...press((e) => { e.stopPropagation(); onToggleSave(route.id); })}
-          >
-            <span className="save-btn__icon">{saved ? '♥' : '♡'}</span>
-            <span>{saved ? 'שמור' : 'שמירה'}</span>
-          </div>
+        <div
+          className={'route-card__author' + (onOpenProfile ? ' route-card__author--link' : '')}
+          {...press(onOpenProfile ? (e) => { e.stopPropagation(); onOpenProfile(route.owner_id); } : undefined)}
+        >
+          <span className="route-card__initials">{route.author.slice(0, 1)}</span>
+          <span>מאת {route.author}</span>
         </div>
       </div>
     </div>

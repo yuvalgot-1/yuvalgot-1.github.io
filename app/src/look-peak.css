@@ -1,0 +1,415 @@
+/* "פסגה" look (picked by yuval on 2026-12-27): a mountain picture on the home screen with a drawn
+   trail, a blurred mountain behind every page, frosted-glass panels, pill buttons and very round
+   cards - in the site's own colours (cream / deep green / mint; black and mint in the dark look).
+   Loaded after index.css and theme-dark.css, so it wins over both. The colours live in the
+   --pk-* variables below (light) and their [data-theme="dark"] copies; the rules use only them.
+   Older browsers without backdrop-filter get the same panels, just not blurred (they are mostly
+   opaque, so text stays readable). */
+
+:root {
+  --pk-page: #EEF0E9;
+  --pk-bg: url('/look/bg-light.jpg');
+  --pk-hero: url('/look/peak-light.jpg');
+  --pk-hero-sky: #D6E2D6;
+  --pk-hero-text: #14342B;
+  --pk-hero-text-2: #3E5248;
+  --pk-glass: rgba(247, 245, 239, .64);
+  --pk-glass-strong: rgba(247, 245, 239, .84);
+  --pk-glass-border: rgba(255, 255, 255, .78);
+  --pk-chip: rgba(255, 255, 255, .5);
+  --pk-input: rgba(255, 255, 255, .62);
+  --pk-line: rgba(20, 52, 43, .14);
+  --pk-accent: #14342B;
+  --pk-on-accent: #F7F5EF;
+  --pk-shadow: 0 10px 30px rgba(20, 52, 43, .10);
+  --pk-scrim: rgba(10, 26, 20, .58);
+}
+:root[data-theme="dark"] {
+  --pk-page: #0B0D0C;
+  --pk-bg: url('/look/bg-dark.jpg');
+  --pk-hero: url('/look/peak-dark.jpg');
+  --pk-hero-sky: #0A0E0D;
+  --pk-hero-text: #F2F4F0;
+  --pk-hero-text-2: #A5ADA6;
+  --pk-glass: rgba(26, 30, 28, .64);
+  --pk-glass-strong: rgba(26, 30, 28, .86);
+  --pk-glass-border: rgba(255, 255, 255, .12);
+  --pk-chip: rgba(255, 255, 255, .06);
+  --pk-input: rgba(255, 255, 255, .06);
+  --pk-line: rgba(255, 255, 255, .1);
+  --pk-accent: #7FBF9A;
+  --pk-on-accent: #111413;
+  --pk-shadow: 0 10px 30px rgba(0, 0, 0, .3);
+  --pk-scrim: rgba(8, 12, 10, .62);
+}
+
+/* ---------- page and background ---------- */
+
+html, body, .app-shell-outer { background: var(--pk-page) !important; }
+.app-shell-outer .app-shell { background: transparent; box-shadow: none; isolation: isolate; }
+/* the blurred mountain stays put behind the scrolling page (a fixed layer: background-attachment
+   fixed is ignored on iPhones) */
+.app-shell-outer .app-shell::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  background: var(--pk-bg) center top / cover no-repeat, var(--pk-page);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* shared frosted panel */
+.app-shell-outer .route-card,
+.app-shell-outer .human-note,
+.app-shell-outer .stop-card,
+.app-shell-outer .detail-facts__item,
+.app-shell-outer .builder-card,
+.app-shell-outer .mine-card,
+.app-shell-outer .draft-stop,
+.app-shell-outer .stat-card,
+.app-shell-outer .rate-panel,
+.app-shell-outer .faq__item,
+.app-shell-outer .install-steps,
+.app-shell-outer .account-danger,
+.app-shell-outer .hero__dock,
+.app-shell-outer .area-filter__panel {
+  background: var(--pk-glass) !important;
+  border: 1px solid var(--pk-glass-border) !important;
+  box-shadow: var(--pk-shadow) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+}
+.app-shell-outer .area-filter__panel { background: var(--pk-glass-strong) !important; border-radius: 24px; }
+
+/* ---------- header ---------- */
+
+.app-shell-outer .app-header {
+  background: transparent !important;
+  color: var(--text-dark) !important;
+  padding: 14px 18px 8px;
+  gap: 14px;
+}
+.app-shell-outer .app-header__title { align-items: center; gap: 7px; }
+.app-shell-outer .app-header__mark { display: flex; color: inherit; flex: none; }
+.app-shell-outer .app-header__title-main { font-size: 21px; font-weight: 700; }
+.app-shell-outer .header-btn,
+.app-shell-outer .mode-toggle {
+  background: var(--pk-glass) !important;
+  border: 1px solid var(--pk-glass-border) !important;
+  color: inherit !important;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.app-shell-outer .header-btn { width: 40px; height: 40px; }
+.app-shell-outer .mode-toggle { min-height: 40px; }
+.app-shell-outer .header-btn__dot { border-color: var(--pk-page); }
+
+/* the home screen: the mountain picture fills the top of the page, the title and the trail sit
+   on it, and the search sits in a glass dock at its foot */
+.app-shell-outer .app-header--hero {
+  position: relative;
+  min-height: min(640px, 82svh);
+  padding: 14px 18px 18px;
+  color: var(--pk-hero-text) !important;
+  /* the picture starts a little below the top (the sky colour above it matches its own sky), so
+     the peak and the trail sit under the title */
+  background: var(--pk-hero) center 60px / 100% auto no-repeat, var(--pk-hero-sky) !important;
+  border-radius: 0 0 36px 36px;
+  overflow: visible;
+}
+.app-header--hero > * { position: relative; z-index: 1; }
+.hero__intro { margin-top: 18px; }
+.hero__title { margin: 0; font-size: 31px; line-height: 1.18; font-weight: 700; letter-spacing: -.4px; }
+.hero__text { margin: 10px 0 0; max-width: 300px; font-size: 14px; line-height: 1.55; color: var(--pk-hero-text-2); }
+.app-header--hero > .hero__trail {
+  position: absolute;
+  top: 60px; /* the same offset as the picture */
+  left: 0;
+  width: 100%;
+  height: auto;
+  z-index: 0;
+  pointer-events: none;
+  fill: #FFFFFF;
+  stroke: none;
+  filter: drop-shadow(0 1px 3px rgba(10, 26, 20, .35));
+}
+.hero__trail path { fill: none; stroke: #FFFFFF; stroke-width: 3; stroke-linecap: round; }
+.hero__trail .hero__trail-end { fill: none; stroke: #FFFFFF; stroke-width: 3; }
+
+.app-shell-outer .hero__dock {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 30px;
+  color: var(--text-dark);
+}
+.app-shell-outer .search-row {
+  background: var(--pk-input) !important;
+  border: 1px solid var(--pk-line) !important;
+  border-radius: 999px;
+  min-height: 50px;
+  padding: 10px 18px;
+}
+.app-shell-outer .search-row__icon { display: flex; color: var(--text-faint); }
+.app-shell-outer .search-row input { color: var(--text-dark) !important; }
+.app-shell-outer .chip,
+.app-shell-outer .small-chip {
+  border-radius: 999px !important;
+  background: var(--pk-chip) !important;
+  border: 1px solid var(--pk-line) !important;
+  color: var(--text-body) !important;
+  min-height: 42px;
+}
+.app-shell-outer .chip--active,
+.app-shell-outer .small-chip--active {
+  background: var(--pk-accent) !important;
+  border-color: var(--pk-accent) !important;
+  color: var(--pk-on-accent) !important;
+  box-shadow: none !important;
+}
+
+/* ---------- feed ---------- */
+
+.app-shell-outer .feed { padding: 22px 14px 0; gap: 16px; }
+.app-shell-outer .feed__title-row { padding: 0 6px; }
+.app-shell-outer .feed__sort { padding: 0 6px; }
+.app-shell-outer .human-note { border-radius: 24px; padding: 12px 16px; color: var(--text-body) !important; }
+.app-shell-outer .human-note__icon { background: var(--pk-accent) !important; color: var(--pk-on-accent) !important; }
+
+/* route card: a glass panel with the photo inset (title on top, "view" pill and ♡ at the foot)
+   and the first stops listed under it */
+.app-shell-outer .route-card { border-radius: 40px; padding: 8px; overflow: hidden; }
+.app-shell-outer .route-card__cover { height: 330px; border-radius: 32px; overflow: hidden; }
+.app-shell-outer .route-card__scrim {
+  inset: 0 0 auto 0;
+  height: 60%;
+  background: linear-gradient(to bottom, var(--pk-scrim), rgba(10, 26, 20, 0)) !important;
+}
+.app-shell-outer .route-card__cover-text {
+  top: 24px;
+  bottom: auto;
+  right: 20px;
+  left: 20px;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  color: #FFFFFF !important;
+}
+.app-shell-outer .editors-pick-badge ~ .route-card__cover-text { top: 58px; }
+.app-shell-outer .route-card__title { font-size: 23px; font-weight: 700; }
+.app-shell-outer .route-card__chain { color: rgba(255, 255, 255, .86) !important; font-size: 13px; }
+.app-shell-outer .route-card .editors-pick-badge {
+  top: 18px;
+  right: 50%;
+  transform: translateX(50%);
+  white-space: nowrap;
+  background: rgba(240, 193, 90, .95) !important;
+  color: #14342B !important;
+  border: none;
+}
+.route-card__view {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 21px;
+  background: var(--pk-accent);
+  color: var(--pk-on-accent);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.app-shell-outer .route-card .rating-summary--badge {
+  top: auto;
+  bottom: 20px;
+  left: auto;
+  right: 16px;
+  background: rgba(10, 26, 20, .45) !important;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.app-shell-outer .route-card .save-btn {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  width: 46px;
+  height: 46px;
+  min-height: 0;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .28) !important;
+  border: 1px solid rgba(255, 255, 255, .45) !important;
+  color: #FFFFFF !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.app-shell-outer .route-card .save-btn__icon { font-size: 20px; }
+.app-shell-outer .route-card .save-btn--active { background: #FFFFFF !important; color: #D6455A !important; border-color: #FFFFFF !important; }
+
+.route-card__stops { list-style: none; margin: 0; padding: 12px 10px 2px; display: flex; flex-direction: column; gap: 10px; }
+.route-card__stop { display: flex; align-items: center; gap: 12px; }
+.route-card__stop-icon {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--pk-chip);
+  border: 1px solid var(--pk-line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+[data-theme="dark"] .route-card__stop-icon { color: #7FBF9A !important; }
+.route-card__stop-text { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+.route-card__stop-name { font-size: 15px; font-weight: 500; color: var(--text-dark); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.route-card__stop-kind { font-size: 12.5px; color: var(--text-faint); }
+.route-card__stop-num { flex: none; font-size: 13px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.route-card__more { font-size: 12.5px; color: var(--text-faint); padding-right: 50px; }
+.app-shell-outer .route-card__meta { padding: 10px 10px 8px; gap: 8px; }
+.app-shell-outer .route-card__tags { padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.app-shell-outer .route-card__tag {
+  border-radius: 999px !important;
+  background: var(--pk-chip) !important;
+  border: 1px solid var(--pk-line) !important;
+  color: var(--text-muted) !important;
+}
+.app-shell-outer .route-card__author { color: var(--text-faint) !important; flex: none; }
+.app-shell-outer .route-card__initials,
+.app-shell-outer .timeline__dot { background: var(--pk-accent) !important; color: var(--pk-on-accent) !important; border: none !important; }
+
+/* ---------- a route's page ---------- */
+
+.app-shell-outer .detail-cover {
+  width: auto;
+  height: 440px;
+  margin: 10px 10px 0;
+  border-radius: 38px;
+  overflow: hidden;
+  border: 1px solid var(--pk-glass-border);
+}
+.app-shell-outer .detail-cover__scrim { background: linear-gradient(to top, rgba(10, 26, 20, .5) 0%, rgba(10, 26, 20, 0) 45%, rgba(10, 26, 20, .25) 100%) !important; }
+.app-shell-outer .detail-cover__back {
+  width: 44px;
+  height: 44px;
+  top: 16px;
+  right: 16px;
+  background: rgba(255, 255, 255, .3) !important;
+  border: 1px solid rgba(255, 255, 255, .5) !important;
+  color: #FFFFFF !important;
+  font-size: 22px;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.app-shell-outer .detail-cover .editors-pick-badge { top: 24px; left: 16px; right: auto; background: rgba(240, 193, 90, .95) !important; color: #14342B !important; }
+.app-shell-outer .detail-cover__text {
+  right: 12px;
+  left: 12px;
+  bottom: 12px;
+  padding: 14px 18px;
+  border-radius: 26px;
+  align-items: center;
+  text-align: center;
+  background: var(--pk-glass);
+  border: 1px solid var(--pk-glass-border);
+  color: var(--text-dark) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+}
+.app-shell-outer .detail-cover__title { font-size: 27px; font-weight: 700; color: var(--text-dark); }
+.app-shell-outer .detail-cover__area { color: var(--text-muted) !important; }
+.app-shell-outer .detail-facts { background: transparent !important; border: none !important; margin: 14px 10px 0; gap: 10px; }
+.app-shell-outer .detail-facts__item { border-radius: 26px; padding: 14px 8px; }
+.app-shell-outer .detail-facts__value { color: var(--text-dark) !important; }
+.app-shell-outer .route-nav {
+  border-radius: 999px !important;
+  background: var(--pk-accent) !important;
+  border: none !important;
+  color: var(--pk-on-accent) !important;
+  box-shadow: none !important;
+  align-items: center;
+  text-align: center;
+}
+.app-shell-outer .route-nav__title { color: var(--pk-on-accent) !important; }
+.app-shell-outer .route-nav__sub { color: var(--pk-on-accent) !important; opacity: .75; }
+/* the stops: numbered dots on a plain line, each stop a glass card */
+.app-shell-outer .timeline__line { background: var(--pk-line) !important; width: 2px; }
+.app-shell-outer .stop-card { border-radius: 30px !important; overflow: hidden; }
+.app-shell-outer .stop-card__photo { margin: 8px 8px 0; border-radius: 24px; overflow: hidden; }
+.app-shell-outer .stop-card__tag,
+.app-shell-outer .stop-card__spend,
+.app-shell-outer .stop-card__hours { border-radius: 999px !important; }
+.app-shell-outer .stop-card__spend,
+.app-shell-outer .stop-card__hours { background: var(--pk-chip) !important; color: var(--text-muted) !important; }
+.app-shell-outer .rate-panel { border-radius: 30px; }
+
+/* ---------- creator mode, account and info pages ---------- */
+
+.app-shell-outer .builder-card,
+.app-shell-outer .faq__item,
+.app-shell-outer .install-steps,
+.app-shell-outer .account-danger { border-radius: 30px; }
+.app-shell-outer .stat-card { border-radius: 26px; padding: 16px 18px; }
+/* the numbers were the header green, which hid them in the dark look */
+.app-shell-outer .stat-card__value { color: var(--text-dark); }
+.app-shell-outer .draft-stop { border-radius: 26px; }
+.app-shell-outer .mine-card { border-radius: 30px; padding: 8px 14px 8px 8px; }
+.app-shell-outer .mine-card__thumb { border-radius: 22px; overflow: hidden; }
+.app-shell-outer .btn-primary,
+.app-shell-outer .publish-btn {
+  border-radius: 999px !important;
+  background: var(--pk-accent) !important;
+  color: var(--pk-on-accent) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.app-shell-outer .btn-secondary {
+  border-radius: 999px !important;
+  background: var(--pk-chip) !important;
+  border: 1px solid var(--pk-line) !important;
+  color: var(--text-dark) !important;
+}
+.app-shell-outer .field input,
+.app-shell-outer .field textarea,
+.app-shell-outer .field select,
+.app-shell-outer .builder-card input:not([type="checkbox"]):not([type="file"]),
+.app-shell-outer .builder-card textarea {
+  border-radius: 18px;
+  background: var(--pk-input) !important;
+  border: 1px solid var(--pk-line) !important;
+}
+.app-shell-outer .page-back {
+  background: var(--pk-glass) !important;
+  border: 1px solid var(--pk-glass-border) !important;
+  color: var(--text-dark) !important;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+/* ---------- bottom nav ---------- */
+
+.app-shell-outer .bottom-nav {
+  background: var(--pk-glass-strong) !important;
+  border: 1px solid var(--pk-glass-border) !important;
+  box-shadow: 0 10px 30px rgba(10, 26, 20, .2) !important;
+}
+.app-shell-outer .bottom-nav__tabs .bottom-nav__item { color: var(--text-muted) !important; }
+.app-shell-outer .bottom-nav__tabs .bottom-nav__item--active {
+  background: var(--pk-accent) !important;
+  border-color: var(--pk-accent) !important;
+  color: var(--pk-on-accent) !important;
+}
+.app-shell-outer .toast { background: var(--pk-accent) !important; color: var(--pk-on-accent) !important; }

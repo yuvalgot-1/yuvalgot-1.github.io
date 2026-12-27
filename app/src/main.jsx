@@ -12,6 +12,7 @@ import '@fontsource/heebo/hebrew-900.css';
 import '@fontsource/heebo/latin-900.css';
 import './index.css';
 import './theme-dark.css';
+import './look-peak.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

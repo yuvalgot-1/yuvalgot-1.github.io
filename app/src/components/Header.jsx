@@ -34,9 +34,10 @@ export default function Header({
   ];
 
   return (
-    <div className="app-header">
+    <div className={'app-header' + (showSearch ? ' app-header--hero' : '')}>
       <div className="app-header__top">
         <div className="app-header__title">
+          <span className="app-header__mark" aria-hidden="true"><Icon name="spark" size={21} /></span>
           <span className="app-header__title-main">מיטיבי לסת</span>
           <span className="app-header__title-sub">חוויה שלמה, לא רק נקודה</span>
         </div>
@@ -67,9 +68,28 @@ export default function Header({
       </div>
 
       {showSearch && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }} data-tour="search">
+        <div className="hero__intro">
+          <h1 className="hero__title">להגיע לפסגה,<br />ואז לשבת לאכול</h1>
+          <p className="hero__text">מסלולים שמתחילים בשביל ונגמרים בארוחה טובה, כל אחד נכתב על ידי מטייל אמיתי.</p>
+        </div>
+      )}
+
+      {showSearch && (
+        // a hand-drawn trail with its stops over the mountain picture (decoration only)
+        <svg className="hero__trail" viewBox="0 0 393 852" aria-hidden="true" focusable="false">
+          {/* drawn in the picture's own coordinates (the svg is laid over it at the same offset and
+              width), so the line ends on the peak whatever the height of the screen */}
+          <path d="M-4 432 C 36 428 60 404 92 392 S 132 362 152 334 S 176 288 190 266 S 208 236 216 222" />
+          <circle cx="92" cy="392" r="5" />
+          <circle cx="190" cy="266" r="5" />
+          <circle className="hero__trail-end" cx="216" cy="222" r="8" />
+        </svg>
+      )}
+
+      {showSearch && (
+        <div className="hero__dock" data-tour="search">
           <div className="search-row">
-            <span className="search-row__icon">⌕</span>
+            <span className="search-row__icon" aria-hidden="true"><Icon name="search" size={18} /></span>
             <input
               value={query}
               onChange={(e) => onQuery(e.target.value)}
