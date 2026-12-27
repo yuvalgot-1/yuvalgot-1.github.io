@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { placeBubble, scrollTargetFor } from '../utils/tourPlacement.js';
 import { TOUR_STEPS } from '../utils/tourSteps.js';
+import { AndroidSteps, IosSteps, isIosDevice, isPhoneOrTablet } from './InstallSteps.jsx';
 
 const PAD = 8;
 
@@ -21,7 +22,14 @@ function whenScrollSettles() {
   });
 }
 
-export default function CoachTour({ onDone }) {
+// whether a step can be shown now: its element is on the page, or for the home-screen step,
+// the visitor is on a phone or tablet and the site is not already opened from the home screen
+function available(s, installed) {
+  if (s.id === 'install') return !installed && isPhoneOrTablet();
+  return !!document.querySelector(s.selector);
+}
+
+export default function CoachTour({ onDone, installed, installPrompt, onInstall }) {
   // read once the feed is on the page: the tour can mount in the same render that opens the feed
   const [steps, setSteps] = useState(null);
   const [index, setIndex] = useState(0);
@@ -35,7 +43,16 @@ export default function CoachTour({ onDone }) {
   const step = steps?.[index];
   const last = !!steps && index === steps.length - 1;
 
+  const centered = !!step && !step.selector;
+
   const measure = useCallback(() => {
+    if (step && !step.selector) {
+      // no element to point at: the card sits in the middle of the screen
+      setRect(null);
+      const height = bubbleRef.current ? bubbleRef.current.offsetHeight : 320;
+      setBubbleTop(Math.max(12, Math.round((window.innerHeight - height) / 2)));
+      return;
+    }
     const el = step && document.querySelector(step.selector);
     if (!el) return;
     const r = el.getBoundingClientRect();
@@ -51,8 +68,8 @@ export default function CoachTour({ onDone }) {
   }, [step]);
 
   useLayoutEffect(() => {
-    setSteps(TOUR_STEPS.filter((s) => document.querySelector(s.selector)));
-  }, []);
+    setSteps(TOUR_STEPS.filter((s) => available(s, installed)));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (steps && steps.length === 0) onDone();
@@ -60,10 +77,19 @@ export default function CoachTour({ onDone }) {
 
   // bring the step's element into view, wait for the page to settle, then show the step
   useEffect(() => {
-    const el = step && document.querySelector(step.selector);
-    if (!el) return;
+    if (!step) return;
     let cancelled = false;
     setShown(false);
+    if (!step.selector) {
+      requestAnimationFrame(() => {
+        if (cancelled) return;
+        measure();
+        setShown(true);
+      });
+      return () => { cancelled = true; };
+    }
+    const el = document.querySelector(step.selector);
+    if (!el) return;
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const top = scrollTargetFor(el.getBoundingClientRect(), window.scrollY, window.innerHeight);
     if (top !== window.scrollY) window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
@@ -102,8 +128,11 @@ export default function CoachTour({ onDone }) {
 
   if (!step) return null;
 
+  const next = () => (last ? onDone() : setIndex(index + 1));
+  const ios = isIosDevice();
+
   return (
-    <div className={'tour' + (shown ? ' tour--shown' : '')} role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-text">
+    <div className={'tour' + (shown ? ' tour--shown' : '') + (centered ? ' tour--centered' : '')} role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-text">
       <div className="tour__dim" />
       {rect && (
         <div
@@ -119,8 +148,24 @@ export default function CoachTour({ onDone }) {
         <span className="tour__count">{index + 1} מתוך {steps.length}</span>
         <span className="tour__title" id="tour-title">{step.title}</span>
         <span className="tour__text" id="tour-text">{step.text}</span>
+        {step.id === 'install' && (
+          <div className="tour__install install-steps">
+            <span className="install-steps__title">{ios ? 'באייפון (Safari)' : 'באנדרואיד (Chrome)'}</span>
+            {ios ? <IosSteps /> : <AndroidSteps />}
+            {!ios && installPrompt && (
+              <button
+                type="button"
+                className="tour__install-now"
+                onClick={async () => { await onInstall(); next(); }}
+              >
+                התקנה בלחיצה אחת
+              </button>
+            )}
+            <span className="tour__install-later">אפשר לחזור להוראות בכל זמן: חשבון ← עזרה ומידע ← הוספה למסך הבית.</span>
+          </div>
+        )}
         <div className="tour__actions">
-          <button type="button" className="tour__next" ref={nextRef} onClick={() => (last ? onDone() : setIndex(index + 1))}>
+          <button type="button" className="tour__next" ref={nextRef} onClick={next}>
             {last ? 'יאללה, לטייל' : 'הבא'}
           </button>
           {!last && (

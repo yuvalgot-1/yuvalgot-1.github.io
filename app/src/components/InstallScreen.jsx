@@ -1,29 +1,20 @@
 import { press } from '../utils/a11y.js';
+import { AndroidSteps, IosSteps, isIosDevice } from './InstallSteps.jsx';
 
 export default function InstallScreen({ onBack, installPrompt, onInstall, installed }) {
-  const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+  const isIos = isIosDevice();
 
   const ios = (
     <div className="builder-card install-steps">
       <span className="install-steps__title">באייפון (Safari)</span>
-      <ol>
-        <li>פתחו את האתר ב־Safari (לא בתוך וואטסאפ או אפליקציה אחרת).</li>
-        <li>לחצו על כפתור השיתוף (ריבוע עם חץ למעלה).</li>
-        <li>גללו ובחרו <b>"הוסף למסך הבית"</b>.</li>
-        <li>לחצו <b>"הוסף"</b>.</li>
-      </ol>
+      <IosSteps />
     </div>
   );
 
   const android = (
     <div className="builder-card install-steps">
       <span className="install-steps__title">באנדרואיד (Chrome)</span>
-      <ol>
-        <li>פתחו את האתר ב־Chrome.</li>
-        <li>לחצו על שלוש הנקודות בפינה.</li>
-        <li>בחרו <b>"התקנת אפליקציה"</b> או <b>"הוספה למסך הבית"</b>.</li>
-        <li>אשרו, והאייקון יופיע במסך הבית.</li>
-      </ol>
+      <AndroidSteps />
     </div>
   );
 
