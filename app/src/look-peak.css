@@ -10,7 +10,10 @@
   --pk-page: #EEF0E9;
   --pk-bg: url('/look/bg-light.jpg');
   --pk-hero: url('/look/peak-light.jpg');
-  --pk-hero-sky: #D6E2D6;
+  --pk-hero-sky: #D8E2D7;
+  /* the colour at the very top of the mountain picture and of the page background: iPhones paint
+     the status bar (behind the clock) in the page colour, so it matches with no seam */
+  --pk-top: #D8E2D7;
   --pk-hero-text: #14342B;
   --pk-hero-text-2: #3E5248;
   --pk-glass: rgba(247, 245, 239, .64);
@@ -28,7 +31,8 @@
   --pk-page: #0B0D0C;
   --pk-bg: url('/look/bg-dark.jpg');
   --pk-hero: url('/look/peak-dark.jpg');
-  --pk-hero-sky: #0A0E0D;
+  --pk-hero-sky: #101714;
+  --pk-top: #101714;
   --pk-hero-text: #F2F4F0;
   --pk-hero-text-2: #A5ADA6;
   --pk-glass: rgba(26, 30, 28, .64);
@@ -45,7 +49,7 @@
 
 /* ---------- page and background ---------- */
 
-html, body, .app-shell-outer { background: var(--pk-page) !important; }
+html, body, .app-shell-outer { background: var(--pk-top) !important; }
 .app-shell-outer .app-shell { background: transparent; box-shadow: none; isolation: isolate; }
 /* the blurred mountain stays put behind the scrolling page (a fixed layer: background-attachment
    fixed is ignored on iPhones) */
@@ -129,9 +133,10 @@ html, body, .app-shell-outer { background: var(--pk-page) !important; }
   padding: 14px 18px calc(max(8px, env(safe-area-inset-bottom) - 14px) + 86px);
   padding-bottom: calc(100lvh - 100svh + 40px + max(8px, env(safe-area-inset-bottom) - 14px) + 86px);
   color: var(--pk-hero-text) !important;
-  /* the picture starts a little below the top (the sky colour above it matches its own sky), so
-     the peak and the trail sit under the title */
-  background: var(--pk-hero) center 60px / 100% auto no-repeat, var(--pk-hero-sky) !important;
+  /* the picture runs from the very top: its first 60px (at its scale) are sky that fades into one
+     flat colour (--pk-top), the same as the page and the status bar above it, so there is no band
+     or seam. The mountain itself starts 60px down, under the title. */
+  background: var(--pk-hero) center top / 100% auto no-repeat, var(--pk-hero-sky) !important;
   border-radius: 0 0 36px 36px;
   overflow: visible;
 }
