@@ -502,6 +502,10 @@ export default function App() {
     setDraft((d) => ({ ...d, stops: [...d.stops, stop] }));
   }
 
+  function updateDraftStop(index, stop) {
+    setDraft((d) => ({ ...d, stops: d.stops.map((s, i) => (i === index ? stop : s)) }));
+  }
+
   function removeDraftStop(index) {
     const removed = draft.stops[index];
     if (removed?.draftImage) {
@@ -821,6 +825,7 @@ export default function App() {
                 onAddStop={addDraftStop}
                 onRemoveStop={removeDraftStop}
                 onMoveStop={moveDraftStop}
+                onUpdateStop={updateDraftStop}
                 onPublish={publishDraft}
                 onCancelEdit={cancelEdit}
                 onCoverUploaded={() => markCoverUploaded(draft.editingId)}
