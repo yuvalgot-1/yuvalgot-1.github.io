@@ -1420,6 +1420,30 @@ a:focus-visible {
   cursor: pointer;
 }
 
+/* the home-screen step points at nothing: the plain dim stays and the card sits in the middle */
+.tour--centered.tour--shown .tour__dim { opacity: 1; transition: none; }
+
+.tour__install {
+  margin-top: 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-app);
+}
+.tour__install ol { font-size: 13.5px; gap: 4px; }
+.tour__install-now {
+  min-height: 42px;
+  margin-top: 4px;
+  border: 2px solid var(--bg-header);
+  border-radius: 12px;
+  background: none;
+  color: var(--text-dark);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tour__install-later { font-size: 12px; line-height: 1.5; color: var(--text-faint); }
+
 @media (prefers-reduced-motion: reduce) {
   .tour--shown .tour__dim, .tour--shown .tour__spotlight, .tour--shown .tour__bubble { transition: none; }
   .tour__bubble, .tour--shown .tour__bubble { transform: translate3d(-50%, 0, 0); }

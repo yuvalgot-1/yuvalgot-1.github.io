@@ -5,10 +5,17 @@ import { TOUR_STEPS } from '../src/utils/tourSteps.js';
 const header = readFileSync(new URL('../src/components/Header.jsx', import.meta.url), 'utf8');
 
 describe('tour steps', () => {
-  it('shows the light/dark switch just before the last step', () => {
-    const theme = TOUR_STEPS[TOUR_STEPS.length - 2];
+  it('shows the light/dark switch third', () => {
+    const theme = TOUR_STEPS[2];
     expect(theme.selector).toBe('[data-tour="theme"]');
     expect(theme.title).toBe('יום או לילה?');
+  });
+
+  it('asks to add the site to the home screen just before the last step, in the middle of the screen', () => {
+    const install = TOUR_STEPS[TOUR_STEPS.length - 2];
+    expect(install.id).toBe('install');
+    expect(install.selector).toBeNull();
+    expect(install.text).toContain('מסך מלא');
   });
 
   it('ends with the "written by hikers" note', () => {

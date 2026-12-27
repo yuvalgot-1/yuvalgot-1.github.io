@@ -841,7 +841,7 @@ export default function App() {
             a shared route link has opened, so it waits until the visitor first reaches the feed */}
         {termsAccepted && screen === 'feed' && bootPhase === 'gone' && (tourReplay || (!tourSeen && linkHandled && !authLoading
           && !isCreator && creatorName === null)) && (
-          <CoachTour onDone={finishTour} />
+          <CoachTour onDone={finishTour} installed={installed} installPrompt={installPrompt} onInstall={runInstall} />
         )}
 
         {!termsAccepted && screen !== 'terms' && (
