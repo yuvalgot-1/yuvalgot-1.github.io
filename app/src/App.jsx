@@ -311,11 +311,52 @@ export default function App() {
     setInstallPrompt(null);
   }
 
+  // Opening a route adds a browser history entry, so the browser's back (Safari's button and
+  // edge swipe included) returns to the list it was opened from instead of leaving the site.
+  const detailFrom = useRef('feed');
   function openRoute(id) {
+    if (screen !== 'detail') detailFrom.current = screen;
     setOpenId(id);
     setScreen('detail');
-    window.history.replaceState(null, '', '#/route/' + encodeURIComponent(id));
+    const url = '#/route/' + encodeURIComponent(id);
+    if (screen === 'detail' && window.history.state?.route) window.history.replaceState({ route: id }, '', url);
+    else window.history.pushState({ route: id }, '', url);
   }
+
+  // the arrow on a route's page: step back through history when the app added the entry,
+  // otherwise (the page was opened from a shared link) just go to the feed
+  function closeRoute() {
+    if (window.history.state?.route) { window.history.back(); return; }
+    clearRouteHash();
+    setScreen('feed');
+  }
+
+  useEffect(() => {
+    // the app puts the scroll back itself (see scrollByView); the browser's guess fights it
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+  }, []);
+
+  const routesNow = useRef(routes);
+  routesNow.current = routes;
+  const screenNow = useRef(screen);
+  screenNow.current = screen;
+  useEffect(() => {
+    const onPop = () => {
+      const match = ROUTE_HASH.exec(window.location.hash);
+      const id = match ? decodeURIComponent(match[1]) : null;
+      if (id !== null && routesNow.current.some((r) => r.id === id)) {
+        if (screenNow.current !== 'detail') detailFrom.current = screenNow.current;
+        setOpenId(id);
+        setScreen('detail');
+      } else {
+        // an entry without a route is the list the route was opened from, also when the
+        // route's page went on to another screen (its account or profile links)
+        setScreen(detailFrom.current || 'feed');
+      }
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
 
   function clearRouteHash() {
     if (window.location.hash) {
@@ -739,7 +780,7 @@ export default function App() {
               saved={!!saved[openRouteData.id]}
               onToggleSave={toggleSave}
               onOpenProfile={openProfile}
-              onBack={() => { clearRouteHash(); setScreen('feed'); }}
+              onBack={closeRoute}
               onShare={shareRoute}
               editable={creatorReady}
               signedIn={!!session}
