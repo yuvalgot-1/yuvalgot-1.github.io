@@ -35,9 +35,9 @@
       .boot {
         --boot-bg: #14342B; --boot-cream: #F7F5EF; --boot-sage: #9CBBA9; --boot-mint: #7FBF9A; --boot-gold: #E0B15C;
         --t0: 0ms;
-        position: fixed; inset: 0; z-index: 50; isolation: isolate; overflow: hidden;
+        position: fixed; inset: 0; z-index: 50;
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-        padding: env(safe-area-inset-top) 24px calc(env(safe-area-inset-bottom) + 20vh); /* lifted above the mountain */
+        padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
         background: radial-gradient(120% 70% at 50% 38%, #1D4A3C 0%, var(--boot-bg) 62%);
         color: var(--boot-cream);
         font-family: 'Heebo', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
@@ -71,11 +71,6 @@
       }
       .boot__slow { min-height: 20px; font-size: 13px; color: var(--boot-sage); opacity: 0; animation: boot-in .6s ease-out forwards; animation-delay: calc(var(--t0) + 7s); }
       .boot--leaving { opacity: 0; transform: scale(1.04); pointer-events: none; transition: opacity .45s ease-out, transform .45s ease-out; }
-      /* the home screen's mountain, drawn (no picture to wait for), with the trail drawing itself up to the peak */
-      .boot__peak { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 36%; z-index: -1; pointer-events: none; }
-      .boot > :not(.boot__peak):not(.boot__sr) { position: relative; }
-      .boot__trail { stroke-dasharray: 340; stroke-dashoffset: 340; animation: boot-trail 2.4s ease-in-out infinite; animation-delay: var(--t0); opacity: .9; }
-      @keyframes boot-trail { 0% { stroke-dashoffset: 340; } 60%, 100% { stroke-dashoffset: 0; } }
       .boot__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
       @keyframes boot-dash { to { stroke-dashoffset: -8; } }
       @keyframes boot-walk { 0% { offset-distance: 0%; } 50% { offset-distance: 50%; } 100% { offset-distance: 100%; } }
@@ -84,8 +79,7 @@
       @keyframes boot-bar { 0% { right: 100%; } 100% { right: -40%; } }
       @keyframes boot-in { to { opacity: 1; } }
       @media (prefers-reduced-motion: reduce) {
-        .boot__path, .boot__pin, .boot__bar::after, .boot__trail { animation: none; }
-        .boot__trail { stroke-dashoffset: 0; }
+        .boot__path, .boot__pin, .boot__bar::after { animation: none; }
         .boot__walker { display: none; }
         .boot__bar::after { right: 30%; }
         .boot__hint { animation: none; }
@@ -98,13 +92,6 @@
     <div id="root">
       <div class="boot" role="status">
         <span class="boot__sr">טוען מסלולים</span>
-        <svg class="boot__peak" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-          <path d="M0 150 L70 118 L120 132 L200 70 L262 114 L320 86 L400 128 V300 H0Z" fill="#1A4436" />
-          <path d="M0 200 L60 170 L110 188 L170 150 L230 182 L300 160 L400 196 V300 H0Z" fill="#163A2E" />
-          <path d="M0 252 L80 226 L150 246 L240 218 L320 240 L400 224 V300 H0Z" fill="#102A22" />
-          <path class="boot__trail" d="M28 300 C 70 270 96 236 128 214 S 166 170 178 136 S 194 92 200 74" fill="none" stroke="#F7F5EF" stroke-width="2.6" stroke-linecap="round" />
-          <circle cx="200" cy="72" r="6" fill="none" stroke="#F7F5EF" stroke-width="2.6" />
-        </svg>
         <div class="boot__mark" aria-hidden="true">
           <svg viewBox="0 0 64 64" fill="none">
             <rect width="64" height="64" rx="18" fill="#14342B" stroke="#F7F5EF" stroke-opacity=".12" />
