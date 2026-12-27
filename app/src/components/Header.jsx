@@ -69,8 +69,8 @@ export default function Header({
 
       {showSearch && (
         <div className="hero__intro">
-          <h1 className="hero__title">להגיע לפסגה,<br />ואז לשבת לאכול</h1>
-          <p className="hero__text">מסלולים שמתחילים בשביל ונגמרים בארוחה טובה, כל אחד נכתב על ידי מטייל אמיתי.</p>
+          <h1 className="hero__title">חוויה שלמה,<br />לא רק נקודה</h1>
+          <p className="hero__text">מסלולי טיול מלאים מפסגת ההר ועד המסעדה</p>
         </div>
       )}
 
@@ -132,6 +132,25 @@ export default function Header({
             </div>
           )}
         </div>
+      )}
+
+      {showSearch && (
+        // the home screen fills the whole screen; this takes the visitor down to the routes
+        <button
+          type="button"
+          className="hero__more"
+          onClick={() => {
+            const feed = document.querySelector('.feed');
+            if (!feed) return;
+            const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top: feed.getBoundingClientRect().top + window.scrollY, behavior: reduce ? 'auto' : 'smooth' });
+          }}
+        >
+          <span>לכל המסלולים</span>
+          <svg className="hero__more-arrow" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+            <path d="M6 9.5l6 6 6-6" />
+          </svg>
+        </button>
       )}
     </div>
   );
