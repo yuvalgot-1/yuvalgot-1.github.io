@@ -10,13 +10,6 @@ export default function LoadingScreen({ leaving = false }) {
   return (
     <div className={leaving ? 'boot boot--leaving' : 'boot'} role="status" aria-hidden={leaving || undefined} style={{ '--t0': t0 }}>
       <span className="boot__sr">טוען מסלולים</span>
-      <svg className="boot__peak" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-        <path d="M0 150 L70 118 L120 132 L200 70 L262 114 L320 86 L400 128 V300 H0Z" fill="#1A4436" />
-        <path d="M0 200 L60 170 L110 188 L170 150 L230 182 L300 160 L400 196 V300 H0Z" fill="#163A2E" />
-        <path d="M0 252 L80 226 L150 246 L240 218 L320 240 L400 224 V300 H0Z" fill="#102A22" />
-        <path className="boot__trail" d="M28 300 C 70 270 96 236 128 214 S 166 170 178 136 S 194 92 200 74" fill="none" stroke="#F7F5EF" strokeWidth="2.6" strokeLinecap="round" />
-        <circle cx="200" cy="72" r="6" fill="none" stroke="#F7F5EF" strokeWidth="2.6" />
-        </svg>
       <div className="boot__mark" aria-hidden="true">
         <svg viewBox="0 0 64 64" fill="none">
           <rect width="64" height="64" rx="18" fill="#14342B" stroke="#F7F5EF" strokeOpacity=".12" />

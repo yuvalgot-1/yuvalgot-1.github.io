@@ -81,6 +81,11 @@ html, body, .app-shell-outer { background: var(--pk-page) !important; }
   background: var(--pk-glass) !important;
   border: 1px solid var(--pk-glass-border) !important;
   box-shadow: var(--pk-shadow) !important;
+}
+/* only the search dock blurs what is behind it (one element). The panels in the lists don't:
+   the page behind them is an already-blurred picture, and dozens of live blurs over photos made
+   Safari slow to draw the photos */
+.app-shell-outer .hero__dock {
   -webkit-backdrop-filter: blur(18px) saturate(150%);
   backdrop-filter: blur(18px) saturate(150%);
 }
@@ -114,10 +119,15 @@ html, body, .app-shell-outer { background: var(--pk-page) !important; }
    to the list (which stays out of sight until then) */
 .app-shell-outer .app-header--hero {
   position: relative;
+  /* Safari draws the page behind its see-through toolbars, so the mountain runs to the LARGE
+     viewport height (toolbars hidden) plus a margin, and the list never shows under them.
+     The dock and the arrow stay put above our tab bar in the SMALL viewport (toolbars shown):
+     the extra height is added to the bottom padding. */
   min-height: 100vh;
-  min-height: 100svh;
+  min-height: calc(100lvh + 40px);
   /* room at the bottom for the floating tab bar (see .bottom-nav: ~62px tall, 8-20px above the edge) */
   padding: 14px 18px calc(max(8px, env(safe-area-inset-bottom) - 14px) + 86px);
+  padding-bottom: calc(100lvh - 100svh + 40px + max(8px, env(safe-area-inset-bottom) - 14px) + 86px);
   color: var(--pk-hero-text) !important;
   /* the picture starts a little below the top (the sky colour above it matches its own sky), so
      the peak and the trail sit under the title */
@@ -280,9 +290,7 @@ html, body, .app-shell-outer { background: var(--pk-page) !important; }
   bottom: 20px;
   left: auto;
   right: 16px;
-  background: rgba(10, 26, 20, .45) !important;
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: rgba(10, 26, 20, .55) !important;
 }
 .app-shell-outer .route-card .save-btn {
   position: absolute;
@@ -294,11 +302,9 @@ html, body, .app-shell-outer { background: var(--pk-page) !important; }
   padding: 0;
   justify-content: center;
   border-radius: 50%;
-  background: rgba(255, 255, 255, .28) !important;
+  background: rgba(10, 26, 20, .38) !important;
   border: 1px solid rgba(255, 255, 255, .45) !important;
   color: #FFFFFF !important;
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
 }
 .app-shell-outer .route-card .save-btn__icon { font-size: 20px; }
 .app-shell-outer .route-card .save-btn--active { background: #FFFFFF !important; color: #D6455A !important; border-color: #FFFFFF !important; }
