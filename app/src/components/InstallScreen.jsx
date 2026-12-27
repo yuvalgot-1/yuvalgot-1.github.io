@@ -1,4 +1,3 @@
-import { press } from '../utils/a11y.js';
 import { AndroidSteps, IosSteps, isIosDevice } from './InstallSteps.jsx';
 
 export default function InstallScreen({ onBack, installPrompt, onInstall, installed }) {
@@ -20,9 +19,12 @@ export default function InstallScreen({ onBack, installPrompt, onInstall, instal
 
   return (
     <div className="builder">
-      <div className="builder__heading">
-        <span className="builder__title">הוספה למסך הבית</span>
-        <span className="builder__progress">כך האתר נפתח כמו אפליקציה, בלי שורת כתובת.</span>
+      <div className="page-head">
+        <button type="button" className="page-back" onClick={onBack} aria-label="חזרה">›</button>
+        <div className="builder__heading">
+          <span className="builder__title">הוספה למסך הבית</span>
+          <span className="builder__progress">כך האתר נפתח כמו אפליקציה, בלי שורת כתובת.</span>
+        </div>
       </div>
 
       {installed && (
@@ -44,7 +46,6 @@ export default function InstallScreen({ onBack, installPrompt, onInstall, instal
 
       {isIos ? <>{ios}{android}</> : <>{android}{ios}</>}
 
-      <span className="link-action" style={{ textAlign: 'center' }} {...press(onBack)}>חזרה</span>
     </div>
   );
 }

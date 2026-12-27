@@ -15,11 +15,11 @@ export default function TermsScreen({ onBack, backLabel = 'חזרה', scrollToPr
 
   return (
     <div className="builder">
-      <div className="builder__heading">
-        <span className="builder__title">תנאי שימוש ופרטיות</span>
-        <span className="link-action" style={{ marginTop: 6 }} {...press(onBack)}>
-          {backLabel}
-        </span>
+      <div className="page-head">
+        <button type="button" className="page-back" onClick={onBack} aria-label={backLabel}>›</button>
+        <div className="builder__heading">
+          <span className="builder__title">תנאי שימוש ופרטיות</span>
+        </div>
       </div>
 
       <div className="builder-card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
